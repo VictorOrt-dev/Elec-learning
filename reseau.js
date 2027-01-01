@@ -233,15 +233,15 @@ Object.assign(LECONS, {
     ecrans: [
       { scene: 'barrage', pose: {}, titre: 'L’eau d’un barrage tombe, et le village s’allume. Que fait l’eau ?', choix: [
         ['Elle fait tourner quelque chose', 'ok', 'Bien vu.', 'Regarde le rond, au-dessus de la roue.'],
-        ['Elle est pleine de courant', '', 'Non, c’est de l’eau ordinaire.', 'Regarde le rond, au-dessus de la roue.'],
-        ['Elle refroidit les fils', '', 'Non, ce n’est pas ça.', 'Regarde le rond, au-dessus de la roue.'],
+        ['Elle est pleine de courant', 'non', '', 'C’est de l’eau ordinaire. Regarde le rond, au-dessus de la roue.'],
+        ['Elle refroidit les fils', 'non', '', 'Regarde le rond, au-dessus de la roue.'],
         ['Je ne sais pas', '', 'Essaie.', 'Regarde le rond, au-dessus de la roue.']], bouton: 'Ouvrir la vanne' },
       { scene: 'barrage', pose: {}, titre: 'Allume les quatre maisons.', texte: 'Lève la vanne orange avec le doigt, ou avec la réglette.', jeu: 'vanne' },
       { scene: 'barrage', pose: { v: 1, l: 1, ang: .6 }, titre: 'C’est une dynamo géante.', texte: 'L’eau pousse une roue : la <b>turbine</b>. La roue fait tourner un aimant, au milieu de fils de cuivre enroulés : l’<b>alternateur</b>. Le courant va et vient, comme dans tes prises.', bouton: 'Et les autres centrales ?' },
       { titre: 'Est-ce que quelque chose tourne ?', texte: 'Glisse la carte, ou touche un bouton.', jeu: 'trierCentrales' },
-      { scene: 'barrage', pose: { v: .15, l: 0 }, apres: { v: 1, l: 1, ang: 6 }, effet: { loin: [[236, 260, 142, 32]] }, titre: 'Une rivière, sous un barrage, en été. L’eau est basse et calme. Un panneau jaune dit « Danger ». Tu t’y baignes ?', choix: [
-        ['Oui, il fait beau et l’eau est basse', 'danger', 'Dangereux : l’eau peut monter très vite.', 'Loin de là, une ville a besoin de courant, et la vanne s’ouvre. Même par grand soleil.'],
-        ['Oui, si je reste près du bord', 'danger', 'Dangereux : le bord aussi peut disparaître.', 'L’eau le recouvre en quelques minutes, sans un bruit.'],
+      { scene: 'barrage', pose: { v: .15, l: 0 }, apres: { v: 1, l: 1, ang: 6 }, effet: { loin: [[236, 260, 142, 32]] }, titre: 'Une rivière, sous un barrage, en été. L’eau est basse et calme. Un panneau jaune dit « Danger ». Tu t’y baignes ?', regle: 'Sous un barrage, l’eau peut monter très vite, sans bruit, même par beau temps.', choix: [
+        ['Oui, il fait beau et l’eau est basse', 'danger', 'Danger : l’eau peut monter très vite.', 'Loin de là, une ville a besoin de courant, et la vanne s’ouvre. Même par grand soleil.'],
+        ['Oui, si je reste près du bord', 'danger', 'Danger : le bord aussi peut disparaître.', 'L’eau le recouvre en quelques minutes, sans un bruit.'],
         ['Non, je quitte la rive et je m’en vais', 'ok', 'L’eau peut arriver à tout moment.', 'Le barrage la lâche sans prévenir, et tu ne la verras pas venir. Ce panneau est là pour ça.']] }]
   },
   pylone: {
@@ -249,24 +249,24 @@ Object.assign(LECONS, {
     accroche: 'Ta prise pousse à 230 volts. Les plus grandes lignes, à 400 000. Pourquoi si fort ?',
     sais: 'Pour la même énergie, plus on pousse fort, moins il faut de courant, et moins les fils chauffent.',
     soir: 'Pourquoi les grandes lignes sont-elles à 400 000 volts, alors que ta prise en a 230 ?',
-    rappel: { q: 'Tu te souviens ? Pourquoi pousse-t-on si fort dans les grandes lignes ?', choix: [
+    rappel: { q: 'Tu te souviens ? Pourquoi pousse-t-on si fort dans les grandes lignes ?', regle: 'Pour la même énergie, plus on pousse fort, moins les fils chauffent.', choix: [
       ['Pour que le courant aille plus vite', 'non', 'Non.', 'Ta lampe s’allume aussitôt, à 20 000 comme à 400 000 volts. C’est la chaleur qu’on évite.'],
       ['Pour que les fils chauffent moins', 'ok', 'C’est ça.', 'On pousse fort, il faut moins de billes, et elles frottent moins.']] },
     ecrans: [
       { scene: 'transport', pose: {}, titre: 'La ville est à 100 kilomètres de la centrale. Quel est le problème avec un fil aussi long ?', choix: [
-        ['Le courant met trop longtemps à arriver', '', 'Non, la lampe s’allume aussitôt.', 'Pense plutôt au grille-pain : que fait un fil qui freine le courant ?'],
+        ['Le courant met trop longtemps à arriver', 'non', '', 'Le courant, lui, arrive aussitôt. Pense au grille-pain : un fil qui freine le courant chauffe.'],
         ['Le fil chauffe, et on perd de l’énergie', 'ok', 'Bien vu.', 'Comme le fil du grille-pain, mais sur 100 kilomètres.'],
-        ['Le fil est trop lourd', '', 'Il est lourd, et les pylônes sont faits pour.', 'Pense plutôt au grille-pain : que fait un fil qui freine le courant ?'],
+        ['Le fil est trop lourd', 'non', '', 'Il est lourd, et les pylônes sont faits pour. Pense au grille-pain : un fil qui freine le courant chauffe.'],
         ['Je ne sais pas', '', 'On va essayer.', 'Regarde bien la couleur des fils.']], bouton: 'Envoyer du courant' },
       { scene: 'transport', pose: {}, titre: 'Avec quelle poussée allumer toute la ville ?', texte: 'La centrale fabrique toujours la même chose. Essaie, et regarde les fils.', jeu: 'transporter' },
       { scene: 'transport', pose: { kv: 225, l: 1, chaud: 0 }, titre: 'C’est la haute tension.', texte: 'La poussée, en volts, s’appelle la <b>tension</b>. On pousse 10 fois plus fort : il faut 10 fois moins de billes, et les fils perdent <b>100 fois moins</b> de chaleur. En France, les plus grandes lignes sont à 400 000 volts.', bouton: 'Alors, pourquoi pas chez moi ?' },
-      { scene: 'transport', pose: { kv: 225, l: 1, chaud: 0 }, apres: { kv: 400, l: 1, chaud: 0 }, effet: { vois: [[126, 160, 15, 19], [202, 160, 15, 19]] }, suite: 'Et mon cerf-volant ?', titre: 'Pourquoi ne pas amener 400 000 volts jusqu’à ta prise ?', choix: [
+      { scene: 'transport', pose: { kv: 225, l: 1, chaud: 0 }, apres: { kv: 400, l: 1, chaud: 0 }, effet: { vois: [[126, 160, 15, 19], [202, 160, 15, 19]] }, suite: 'Et mon cerf-volant ?', titre: 'Pourquoi ne pas amener 400 000 volts jusqu’à ta prise ?', regle: 'Plus on pousse fort, plus le courant peut sauter loin dans l’air.', choix: [
         ['Tes appareils iraient trop vite', 'non', 'Ils grilleraient tout de suite.', 'Mais il y a pire. À cette poussée, que peut faire le courant dans l’air ?'],
         ['Le courant sauterait dans l’air jusqu’à toi', 'ok', 'Plus ça pousse, plus il saute loin.', 'C’est pour ça que les fils sont si hauts, et pendus à de longues chaînes de verre. Tout près de chez toi, il faut donc baisser la poussée.'],
         ['Ça coûterait trop cher en courant', 'non', 'Non, tu consommerais pareil.', 'À cette poussée, que peut faire le courant dans l’air ?']] },
-      { scene: 'cerfvolant', pose: {}, apres: { lache: 1 }, effet: { loin: [[190, 150, 190, 92]], geste: ['appel', 58, 50, '18 ou 112'] }, titre: 'Ton cerf-volant s’est pris dans une ligne. La ficelle pend jusqu’à toi. Que fais-tu ?', choix: [
-        ['Je tire doucement dessus', 'danger', 'Dangereux : la ficelle peut te relier au fil.', 'Même si elle paraît sèche, elle peut laisser passer le courant, et tu as les pieds par terre.'],
-        ['Je le décroche avec une grande perche', 'danger', 'Dangereux : le courant peut sauter.', 'Dans l’air, avant même que tu touches le fil.'],
+      { scene: 'cerfvolant', pose: {}, apres: { lache: 1 }, effet: { loin: [[190, 150, 190, 92]], geste: ['appel', 58, 50, '18 ou 112'] }, titre: 'Ton cerf-volant s’est pris dans une ligne. La ficelle pend jusqu’à toi. Que fais-tu ?', regle: 'Tout ce qui touche une ligne, ou s’en approche, peut amener le courant jusqu’à toi.', choix: [
+        ['Je tire doucement dessus', 'danger', 'Danger : la ficelle peut te relier au fil.', 'Même si elle paraît sèche, elle peut laisser passer le courant, et tu as les pieds par terre.'],
+        ['Je le décroche avec une grande perche', 'danger', 'Danger : le courant peut sauter.', 'Dans l’air, avant même que tu touches le fil.'],
         ['Je lâche tout, je m’éloigne et j’appelle', 'ok', 'Tant pis pour le cerf-volant.', 'Le 18 ou le 112, et personne n’approche. Cerf-volant, drone, canne à pêche, échelle : jamais près d’une ligne.']] }]
   },
   transfo: {
@@ -279,18 +279,18 @@ Object.assign(LECONS, {
       ['Deux fois plus forte', 'non', 'C’est l’inverse.', 'Moins de tours, moins de volts.']] },
     ecrans: [
       { scene: 'bobines', pose: { d: 3, volts: 0 }, apres: { d: 3, volts: 0, on: 1 }, titre: 'Deux bobines de fil autour d’un cadre en fer. Aucun fil ne les relie. On branche celle de gauche. L’ampoule de droite s’allume ?', choix: [
-        ['Oui', '', 'Oui !', 'Et pourtant, aucun fil ne les relie. Les tirets verts : le fer est devenu un aimant, et il change de sens sans arrêt.'],
-        ['Non, le chemin est coupé', '', 'Et pourtant si.', 'Les tirets verts : le fer est devenu un aimant, et il change de sens sans arrêt. Un aimant qui bouge pousse les billes, comme dans ta dynamo.'],
+        ['Oui, elle s’allume', 'ok', 'Oui !', 'Et pourtant, aucun fil ne les relie. Les tirets verts : le fer est devenu un aimant, et il change de sens sans arrêt.'],
+        ['Non, le chemin est coupé', 'non', '', 'Aucun fil ne les relie, et pourtant. Les tirets verts : le fer est devenu un aimant, et il change de sens sans arrêt. Un aimant qui bouge pousse les billes, comme dans ta dynamo.'],
         ['Je ne sais pas', '', 'Elle s’allume.', 'Les tirets verts : le fer est devenu un aimant, et il change de sens sans arrêt. Un aimant qui bouge pousse les billes, comme dans ta dynamo.']], bouton: 'Régler la poussée' },
       { scene: 'bobines', pose: { d: 6, veut: 6 }, titre: 'Cette ampoule veut 6 volts.', texte: 'Tu envoies 12 volts à gauche. Combien de tours faut-il à droite ?', jeu: 'bobiner' },
       { scene: 'bobines', pose: { d: 3, on: 1 }, titre: 'C’est un transformateur.', texte: 'La grosse boîte de ta rue en contient un : elle fait passer de 20 000 à 230 volts, avec des milliers de tours d’un côté, et quelques dizaines de l’autre. L’aimant change de sens 100 fois par seconde, et le fer tremble avec lui : <b>c’est le bourdonnement</b>.', bouton: 'Et avec une pile ?' },
-      { scene: 'bobines', pose: { d: 3, volts: 0, on: 1 }, apres: { d: 3, volts: 0, pile: 1 }, suite: 'Et si j’y perds mon ballon ?', titre: 'À gauche, on remplace la prise par une pile. L’ampoule reste-t-elle allumée ?', choix: [
+      { scene: 'bobines', pose: { d: 3, volts: 0, on: 1 }, apres: { d: 3, volts: 0, pile: 1 }, suite: 'Et si j’y perds mon ballon ?', titre: 'À gauche, on remplace la prise par une pile. L’ampoule reste-t-elle allumée ?', regle: 'Seul un aimant qui change sans arrêt pousse les billes de l’autre côté.', choix: [
         ['Oui, pareil', 'non', 'Non.', 'Le courant d’une pile ne change jamais de sens. Que fait alors l’aimant ?'],
         ['Non, elle s’éteint', 'ok', 'L’aimant ne change plus : rien ne pousse.', 'Le courant d’une pile va toujours dans le même sens. À droite, rien ne pousse les billes. <b>C’est une grande raison du va-et-vient dans tes prises.</b>'],
         ['Oui, et plus fort', 'non', 'Non.', 'Le courant d’une pile ne change jamais de sens. Que fait alors l’aimant ?']] },
-      { scene: 'poste', pose: {}, effet: { loin: [[176, 176, 168, 104]] }, titre: 'Un ballon est tombé derrière la grille d’un poste électrique. Que fais-tu ?', choix: [
-        ['J’escalade, il y en a pour dix secondes', 'danger', 'Dangereux : le courant peut sauter jusqu’à toi.', 'Là-dedans, pas besoin de toucher quoi que ce soit.'],
-        ['Je l’attrape avec un long bâton', 'danger', 'Dangereux : le bâton peut toucher.', 'Ou s’approcher assez pour que le courant saute.'],
+      { scene: 'poste', pose: {}, effet: { loin: [[176, 176, 168, 104]] }, titre: 'Un ballon est tombé derrière la grille d’un poste électrique. Que fais-tu ?', regle: 'Derrière cette grille, le courant peut sauter jusqu’à toi sans que tu touches rien.', choix: [
+        ['J’escalade, il y en a pour dix secondes', 'danger', 'Danger : le courant peut sauter jusqu’à toi.', 'Là-dedans, pas besoin de toucher quoi que ce soit.'],
+        ['Je l’attrape avec un long bâton', 'danger', 'Danger : le bâton peut toucher.', 'Ou s’approcher assez pour que le courant saute.'],
         ['Je le laisse, et j’éloigne les autres', 'ok', 'Un ballon, ça se remplace.', 'Toi, non. Et si tu trouves une de ces portes ouverte, n’entre pas : reste loin, et appelle le 18 ou le 112.']] }]
   },
   equilibre: {
@@ -303,44 +303,44 @@ Object.assign(LECONS, {
       ['Rien, il y a une réserve dans les fils', 'non', 'Non.', 'Les fils ne gardent rien. On fabrique au moment où on consomme.']] },
     ecrans: [
       { scene: 'pupitre', pose: { conso: 86, p: 86, t: 12 }, titre: 'Où est rangé le courant que tu utiliseras ce soir, à 19 heures ?', choix: [
-        ['Dans les fils', '', 'Non, ils ne gardent rien.', 'Il n’existe pas encore. Il sera fabriqué à 19 heures.'],
-        ['Dans de grosses batteries', '', 'Un tout petit peu, et de plus en plus.', 'Mais presque tout sera fabriqué à 19 heures, au moment même où tu l’utilises.'],
-        ['Nulle part : il sera fabriqué à 19 heures', 'ok', 'Bien vu.', 'Au moment même où tu l’utilises, ou presque. Quelqu’un doit donc viser juste.'],
+        ['Dans les fils', 'non', '', 'Les fils ne gardent rien. Ton courant de ce soir n’existe pas encore.'],
+        ['Dans de grosses batteries', 'non', '', 'Dans des batteries, il y en a un tout petit peu, et de plus en plus. Presque tout le reste sera fabriqué au moment même où tu l’utilises.'],
+        ['Nulle part, il sera fabriqué à 19 heures', 'ok', 'Bien vu.', 'Au moment même où tu l’utilises, ou presque. Quelqu’un doit donc viser juste.'],
         ['Je ne sais pas', '', 'La réponse étonne tout le monde.', 'Presque nulle part : il sera fabriqué à 19 heures, au moment même où tu l’utilises.']], bouton: 'Prendre les commandes' },
       { scene: 'pupitre', pose: {}, titre: 'Garde l’aiguille dans le vert.', texte: 'Avec la vanne, garde la barre bleue aussi longue que la jaune.', jeu: 'equilibrer' },
       { scene: 'pupitre', pose: { t: 12, conso: 86, p: 86 }, titre: '50, ce sont les allers-retours.', texte: 'Le courant de tes prises fait 50 allers-retours par seconde, donc 100 changements de sens : <b>50 hertz</b>. Quand on tire trop, tous les alternateurs ralentissent, et l’aiguille baisse. Du Portugal à la Pologne, ils tournent tous au même pas.', bouton: 'Et moi, là-dedans ?' },
-      { scene: 'pupitre', pose: { t: 12, conso: 92, p: 78, f: 49.55 }, apres: { t: 12, conso: 80, p: 78, f: 49.9 }, suite: 'Et si on coupe mon quartier ?', titre: 'Il gèle, il est 19 heures, et le courant manque. Qu’est-ce qui aide le plus ?', choix: [
+      { scene: 'pupitre', pose: { t: 12, conso: 92, p: 78, f: 49.55 }, apres: { t: 12, conso: 80, p: 78, f: 49.9 }, suite: 'Et si on coupe mon quartier ?', titre: 'Il gèle, il est 19 heures, et le courant manque. Qu’est-ce qui aide le plus ?', regle: 'Ce qui compte, c’est ce que tout le monde consomme au même moment.', choix: [
         ['Éteindre la petite lumière de la télé', 'non', 'Elle consomme très peu.', 'Pense à ce qui chauffe : ces appareils-là demandent mille fois plus.'],
         ['Lancer le lave-vaisselle à 21 heures', 'ok', 'À des millions, l’aiguille remonte.', 'Tu consommes autant, mais pas en même temps que tout le monde. À 19 heures, c’est ce qui compte.'],
         ['Rien, je suis seul', 'non', 'Vous êtes des millions.', 'C’est même pour ça que l’aiguille bouge. Pense à ce qui chauffe, et à l’heure.']] },
-      { scene: 'pupitre', pose: { t: 12, conso: 60, p: 60, noir: 2 }, apres: { heure: '21 h 00', conso: 60, p: 60 }, effet: { mot: [180, 231, 'Plaque sur zéro'] }, titre: 'Ton quartier est coupé pour deux heures. Une plaque était allumée. Que fais-tu ?', choix: [
-        ['Rien, elle est éteinte maintenant', 'danger', 'Dangereux : le courant revient sans prévenir.', 'Et la plaque aussi, peut-être quand tu seras sorti.'],
+      { scene: 'pupitre', pose: { t: 12, conso: 60, p: 60, noir: 2 }, apres: { heure: '21 h 00', conso: 60, p: 60 }, effet: { mot: [180, 231, 'Plaque sur zéro'] }, titre: 'Ton quartier est coupé pour deux heures. Une plaque était allumée. Que fais-tu ?', regle: 'Après une coupure, le courant revient sans prévenir. Et un barbecue reste toujours dehors.', choix: [
+        ['Rien, elle est éteinte maintenant', 'danger', 'Danger : le courant revient sans prévenir.', 'Et la plaque aussi, peut-être quand tu seras sorti.'],
         ['Je tourne son bouton sur zéro', 'ok', 'Le courant revient, la plaque reste éteinte.', 'Et débranche le fer à repasser et le radiateur d’appoint. Plaque à touches ? Enlève ce qui est dessus. Garde une lampe allumée, pour savoir quand ça revient.'],
-        ['Je finis de cuire au barbecue, dans la cuisine', 'danger', 'Très dangereux : son gaz peut tuer.', 'Le monoxyde de carbone n’a ni odeur ni couleur. Un barbecue reste toujours dehors.']] }]
+        ['Je finis de cuire au barbecue, dans la cuisine', 'danger', 'Danger : son gaz peut tuer.', 'Le monoxyde de carbone n’a ni odeur ni couleur. Un barbecue reste toujours dehors.']] }]
   },
   tempete: {
     titre: 'La nuit de la tempête', objet: 'Un arbre a coupé la ligne. Rallume les villages par l’autre côté.',
     accroche: 'Un arbre tombe sur une ligne : trois villages dans le noir. Dix minutes après, deux sont rallumés, et l’arbre est toujours là. Comment ?',
     sais: 'Souvent, le réseau fait une boucle : on coupe autour de la panne, et le courant passe par l’autre côté.',
     soir: 'Un arbre coupe la ligne, et le courant revient avant que l’arbre soit enlevé. Par où passe-t-il ?',
-    rappel: { q: 'Tu te souviens ? Tout est éteint, et un fil pend dans la rue. Est-il dangereux ?', choix: [
+    rappel: { q: 'Tu te souviens ? Tout est éteint, et un fil pend dans la rue. Est-il dangereux ?', regle: 'Éteint ne veut pas dire sans danger.', choix: [
       ['Oui, même si tout est éteint', 'ok', 'C’est ça.', 'Le courant peut y être encore, ou revenir à tout moment. On reste loin, et on appelle le 18 ou le 112.'],
-      ['Non : sans lumière, plus de courant', 'danger', 'Non, surtout pas.', 'Éteint ne veut pas dire sans danger. Le courant peut y être encore, ou revenir à tout moment.']] },
+      ['Non : sans lumière, plus de courant', 'danger', 'Danger : il peut encore tuer.', 'Éteint ne veut pas dire coupé. Le courant peut y être encore, ou revenir à tout moment.']] },
     ecrans: [
       { scene: 'tempete', pose: { inter: [0, 1, 1, 0, 1], arbre: 0 }, titre: 'Trois villages dans le noir. Dix minutes après, deux sont rallumés, et l’arbre est toujours là. Comment ?', choix: [
-        ['Quelqu’un a réparé le fil', '', 'En dix minutes, en pleine tempête ? Non.', 'Regarde bien le dessin du réseau.'],
+        ['Quelqu’un a réparé le fil', 'non', '', 'En dix minutes, en pleine tempête, personne ne répare un fil. Regarde : la ligne fait une boucle.'],
         ['Le courant est passé par l’autre côté', 'ok', 'Bien vu.', 'Regarde : la ligne fait une boucle.'],
-        ['Chaque village a ses batteries', '', 'Non, presque aucun.', 'Regarde bien le dessin du réseau.'],
+        ['Chaque village a ses batteries', 'non', '', 'Presque aucun village n’a de batteries. Regarde : la ligne fait une boucle.'],
         ['Je ne sais pas', '', 'Regarde bien le dessin.', 'La ligne fait une boucle.']], bouton: 'Prendre les commandes' },
       { scene: 'tempete', pose: { inter: [0, 1, 1, 0, 1], arbre: 0 }, titre: 'Un arbre est tombé près de la gare.', texte: 'Allume trois villages sur quatre. Interrupteur ouvert : le courant s’arrête. Fermé : il passe.', jeu: 'reboucler' },
       { scene: 'tempete', pose: { inter: [1, 0, 0, 1, 1], arbre: 1 }, titre: 'Couper autour de la panne, puis contourner.', texte: 'Ici, chaque village a deux chemins. On ouvre de chaque côté de l’arbre, puis on renvoie le courant par l’autre bout. En vrai, une équipe le fait de loin, ou des automates. <b>Ensuite seulement</b>, des personnes formées coupent, verrouillent, mesurent, relient les fils à la terre, puis vont à l’arbre.', bouton: 'Et si je suis juste à côté ?' },
-      { scene: 'ligne', pose: { ou: 'loin', tombee: 1 }, effet: { loin: [[170, 262, 210, 46]], geste: ['appel', 90, 170, '18 ou 112'] }, suite: 'Et avec un groupe électrogène ?', titre: 'Tout ton quartier est dans le noir. Un fil est tombé dans la rue. Il est sans danger ?', choix: [
-        ['Oui, il n’y a plus de courant', 'danger', 'Dangereux : noir ne veut pas dire coupé.', 'Dans le jeu, un seul geste renvoyait le courant dans l’arbre. Au loin, quelqu’un essaie peut-être de rallumer.'],
-        ['Oui, si je ne fais que l’enjamber', 'danger', 'Dangereux : le courant y est peut-être encore.', 'Et la terre autour du fil peut suffire à te tuer.'],
+      { scene: 'ligne', pose: { ou: 'loin', tombee: 1 }, effet: { loin: [[170, 262, 210, 46]], geste: ['appel', 90, 170, '18 ou 112'] }, suite: 'Et avec un groupe électrogène ?', titre: 'Tout ton quartier est dans le noir. Un fil est tombé dans la rue. Il est sans danger ?', regle: 'Éteint ne veut pas dire sans danger.', choix: [
+        ['Oui, il n’y a plus de courant', 'danger', 'Danger : noir ne veut pas dire coupé.', 'Dans le jeu, un seul geste renvoyait le courant dans l’arbre. Au loin, quelqu’un essaie peut-être de rallumer.'],
+        ['Oui, si je ne fais que l’enjamber', 'danger', 'Danger : le courant y est peut-être encore.', 'Et la terre autour du fil peut suffire à te tuer.'],
         ['Non, il peut encore tuer', 'ok', 'Éteint partout, et il peut encore tuer.', 'Le courant peut y être encore, ou revenir à tout moment. Reste loin, éloigne les autres, et appelle le 18 ou le 112.']] },
-      { scene: 'groupe', pose: {}, apres: { hors: 1 }, effet: { mot: [180, 40, 'Dehors, loin de la maison'] }, titre: 'Le groupe électrogène : un moteur qui fait du courant. On le branche sur une prise de la maison ?', choix: [
-        ['Oui, toute la maison en profitera', 'danger', 'Il peut tuer quelqu’un.', 'Son courant repart dans la rue, et la boîte de la rue le remonte à 20 000 volts. Quelqu’un répare peut-être la ligne.'],
-        ['Oui, si on baisse le disjoncteur général', 'danger', 'Toujours dangereux.', 'Dès que le groupe tourne, le métal de la fiche est sous tension : débranchée, elle peut tuer. Et un seul oubli met la ligne à 20 000 volts.'],
+      { scene: 'groupe', pose: {}, apres: { hors: 1 }, effet: { mot: [180, 40, 'Dehors, loin de la maison'] }, titre: 'Le groupe électrogène : un moteur qui fait du courant. On le branche sur une prise de la maison ?', regle: 'Branché sur une prise, un groupe envoie du courant là où personne ne l’attend.', choix: [
+        ['Oui, toute la maison en profitera', 'danger', 'Danger : tu peux tuer quelqu’un.', 'Son courant repart dans la rue, et y remonte à 20 000 volts. Quelqu’un répare peut-être la ligne.'],
+        ['Oui, si on baisse le disjoncteur général', 'danger', 'Danger : baisser la manette ne suffit pas.', 'Groupe en marche, le métal de sa fiche débranchée peut te tuer. Et un seul oubli met la rue à 20 000 volts.'],
         ['Jamais : on branche la lampe sur le groupe', 'ok', 'La lampe sur le groupe, la maison à part.', 'Et le groupe reste dehors, loin des portes et des fenêtres, jamais au garage : il dégage un gaz mortel et sans odeur, comme le barbecue. Pour toute la maison, on appelle un électricien.']] }]
   }
 });

@@ -42,23 +42,23 @@ LECONS.clim = {
   rappel: null,
   ecrans: [
     { scene: 'clim', pose: { v: .5 }, titre: 'Il fait 30 °C dedans, 35 °C dehors. Comment ta clim rafraîchit-elle la pièce ?', choix: [
-      ['Elle ajoute du froid', '', 'Le froid ne s’ajoute pas.', 'Avoir froid, c’est avoir moins de chaleur. Les points orange, c’est elle.'],
-      ['Elle souffle fort, comme un ventilateur', '', 'Un ventilateur ne refroidit pas la pièce.', 'Il rafraîchit ta peau, c’est tout. Les points orange, c’est la chaleur.'],
+      ['Elle ajoute du froid', 'non', '', 'Le froid ne s’ajoute pas. Avoir froid, c’est avoir moins de chaleur. Les points orange, c’est elle.'],
+      ['Elle souffle fort, comme un ventilateur', 'non', '', 'Un ventilateur rafraîchit ta peau, pas la pièce. Les points orange, c’est la chaleur.'],
       ['Elle met la chaleur dehors', 'ok', 'Bien vu.', 'Même s’il fait déjà plus chaud dehors. Les points orange, c’est la chaleur.'],
       ['Je ne sais pas', '', 'Tu vas le faire toi-même.', 'Les points orange, c’est la chaleur.']], bouton: 'Prendre la pompe' },
     { scene: 'clim', pose: { v: .5 }, titre: 'Fais descendre la pièce à 24 °C.', texte: 'Glisse à fond à gauche, puis à fond à droite.', jeu: 'pomper' },
     { scene: 'cycle', pose: {}, titre: 'Relâcher refroidit, comprimer chauffe.', texte: 'Une bombe de déodorant se refroidit en se vidant. Une pompe à vélo chauffe quand tu gonfles. Dans la clim, un <b>fluide</b> fait les deux, en boucle : relâché, il bout et prend la chaleur ; comprimé, il la rend.', bouton: 'Je vérifie' },
-    { scene: 'frigo', pose: {}, apres: { chaud: 1 }, titre: 'Un frigo marche pareil. Il fait très chaud : tu le laisses ouvert. Le soir, la cuisine est…', choix: [
+    { scene: 'frigo', pose: {}, apres: { chaud: 1 }, titre: 'Un frigo marche pareil. Il fait très chaud : tu le laisses ouvert. Le soir, la cuisine est…', regle: 'Un frigo déplace la chaleur, et son moteur en ajoute.', choix: [
       ['Plus fraîche', 'non', 'Devant la porte, oui. La cuisine, non.', 'Il prend la chaleur à l’intérieur. Où la met-il ?'],
       ['Plus chaude', 'ok', 'Exact.', 'Ce qu’il prend devant, il le rejette derrière, dans la même cuisine. Et son moteur chauffe en plus.'],
       ['Pareille', 'non', 'Presque, mais non.', 'Son moteur, lui aussi, fait de la chaleur.']] },
-    { scene: 'cycle', pose: { chauffe: 1 }, titre: 'Dehors, il fait 0 °C. La même machine peut-elle y prendre de la chaleur pour chauffer la maison ?', choix: [
+    { scene: 'cycle', pose: { chauffe: 1 }, titre: 'Dehors, il fait 0 °C. La même machine peut-elle y prendre de la chaleur pour chauffer la maison ?', regle: 'La chaleur va vers le plus froid : il suffit que le fluide soit plus froid que l’air.', choix: [
       ['Non, dehors il fait froid', 'non', 'On pourrait le croire.', 'Mais si le fluide est à −10 °C, l’air à 0 °C est plus chaud que lui.'],
       ['Oui', 'ok', 'Exact.', 'Il suffit que le fluide soit encore plus froid que l’air. Ça s’appelle une <b>pompe à chaleur</b>.']] },
-    { scene: 'cycle', pose: {}, titre: 'La clim ne refroidit plus : il manque du fluide. Que fais-tu ?', choix: [
-      ['J’achète une recharge et je la remplis', 'danger', 'Dangereux.', 'Il est sous pression, il gèle la peau, et certains prennent feu.'],
+    { scene: 'cycle', pose: {}, titre: 'La clim ne refroidit plus : il manque du fluide. Que fais-tu ?', regle: 'Ce fluide est sous pression, et il gèle la peau.', choix: [
+      ['J’achète une recharge et je la remplis', 'danger', 'Danger : ce fluide est sous pression.', 'Il gèle la peau, et certains prennent feu.'],
       ['J’appelle un professionnel certifié', 'ok', 'C’est son métier.', 'S’il en manque, c’est qu’il fuit : on répare avant de remplir. En France, seul un professionnel certifié a le droit de toucher à ce fluide.'],
-      ['J’ouvre les tuyaux pour chercher la fuite', 'danger', 'Très dangereux.', 'Le fluide sortirait d’un coup, sous pression. Il gèle la peau, et il abîme le climat.']] }]
+      ['J’ouvre les tuyaux pour chercher la fuite', 'danger', 'Danger : le fluide sortirait d’un coup.', 'Il est sous pression : il gèle la peau. Et il abîme le climat.']] }]
 };
 // L'avis demandé à la fin de la leçon d'essai, gardé dans le bilan que la personne copie.
 const MONDES = ['Froid et clim', 'Robots et automates', 'Air comprimé et eau', 'Mécanique', 'Rester sur l’électricité'];

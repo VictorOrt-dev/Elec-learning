@@ -2,7 +2,7 @@
 // Règles : rien n'est compté comme fait ; les leçons passées restent jouables ; les leçons de sécurité ne se passent jamais.
 const SURETE = ['oiseau', 'corps', 'multiprise', 'gardien', 'terre', 'personne', 'enquete', 'trottinette']; // les autres dangers (ressort du garage, incendie…) reviennent par les cartes « Vrai ou mythe ? »
 const dispensee = id => { const k = qDe(id); return k >= 0 && k < (etat.depart ?? 0) && !SURETE.includes(id) && !etat.faites.includes(id); };
-const JNSP = ['Je ne sais pas', 'non', 'Pas de souci.', 'C’est exactement ce qu’une leçon va te montrer.'];
+const JNSP = ['Je ne sais pas', '', 'Pas de souci.', 'C’est exactement ce qu’une leçon va te montrer.'];
 // Deux questions par quartier. pts : on touche le dessin ; choix : on choisit une phrase. Un seul essai.
 const TOURNEE = [
   [{ scene: 'deux', pose: {}, titre: 'Aucune ampoule ne s’allume. Pourquoi ?', texte: 'Touche l’endroit en cause.', pts: [['pile', 90, 172, 'La pile'], ['g', 184, 104, 'L’ampoule de gauche'], ['d', 278, 104, 'L’ampoule de droite'], ['inter', 211, 226, 'L’interrupteur']], bon: ['inter'], oui: ['C’est ça.', 'L’interrupteur est ouvert : le chemin ne fait plus le tour.'], non: 'Le chemin est ouvert en bas, à l’interrupteur. Le courant ne peut pas faire le tour.' },
@@ -36,8 +36,8 @@ const TOURNEE = [
 
 JEUX.toucher = (c, e) => {
   const finir = (id) => {
-    const ok = e.bon.includes(id); e.note(ok); c.points([]); c.corps2(''); son(ok ? 'juste' : 'faux');
-    c.fini(ok ? 'juste' : 'non', ok ? e.oui[0] : id ? 'Pas tout à fait.' : 'Pas de souci.', ok ? e.oui[1] : e.non, e.bouton);
+    const ok = e.bon.includes(id); e.note(ok); c.points([]); c.corps2(''); son(ok ? 'juste' : id ? 'faux' : 'clic');
+    c.fini(ok ? 'juste' : id ? 'non' : '', ok ? e.oui[0] : id ? 'Pas tout à fait.' : 'Pas de souci.', ok ? e.oui[1] : e.non, e.bouton);
   };
   c.points(e.pts, finir, { silence: true }); c.corps2('<button class="btn clair" id="sais-pas">Je ne sais pas</button>'); $('#sais-pas').onclick = () => finir(null);
 };

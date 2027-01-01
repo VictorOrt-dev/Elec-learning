@@ -25,6 +25,6 @@ const FILOU = (() => {
     casque(oui) { casque = oui; moteur?.casque(oui); }, casqueMis: () => moteur?.casqueMis() ?? false, // comme tout visiteur d'une usine ou d'un chantier
     sujet(oui) { grave = oui; }, // une vie est en jeu à l'écran : il ne sourit pas, il ne saute pas de joie
     // Le retour d'une réponse : content d'une bonne, il cherche avec toi après une erreur ou un pari, il garde son air grave tant qu'un danger est à l'écran.
-    reagir(genre, verdict) { if (genre === 'juste') grave ? vers('fier') : vers('joie', 1800, 'fier'); else if (genre === 'non') vers('oups', 1500, 'pense'); else if (genre === 'danger') vers('danger'); else vers(grave ? 'serieux' : verdict ? 'pense' : 'calme'); }
+    reagir(genre, verdict) { if (genre === 'juste') grave ? vers('fier') : vers('joie', 1800, 'fier'); else if (genre === 'non') vers('oups', 1500, 'pense'); else if (genre === 'danger' || genre === 'montre') vers('danger'); else vers(grave ? 'serieux' : verdict ? 'pense' : 'calme'); }
   };
 })();

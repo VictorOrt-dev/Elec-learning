@@ -112,7 +112,7 @@ JEUX.cabler = c => {
     const stop = boucler(dt => {
       x -= dt * 150; const arrache = x < 200; c.poser({ mode, arrache, chariot: x }); if (x > 96 && !(arrache && REDUIT)) return; stop();
       if (mode === 'B') { son('juste'); vus.add('B'); return conclure('juste', 'Arrêtée toute seule.', 'Un fil arraché fait comme si on appuyait. C’est agaçant, mais personne n’est en danger, et tout le monde voit qu’il y a un problème.'); }
-      c.dire('', 'La machine tourne toujours.', 'Le fil est arraché, et rien ne le montre. Deux jours plus tard, quelqu’un est en danger.'); bouton('Appuyer sur le bouton rouge', () => { son('danger'); vibrer([60, 40, 120]); c.corps2(''); c.poser({ mode, arrache: 1, appuie: 1, chariot: 420 }); vus.add('A'); conclure('danger', 'Rien ne se passe.', 'Le bouton ne marchait plus depuis deux jours, et personne ne le savait.'); });
+      c.dire('', 'La machine tourne toujours.', 'Le fil est arraché, et rien ne le montre. Deux jours plus tard, quelqu’un est en danger.'); bouton('Appuyer sur le bouton rouge', () => { son('danger'); vibrer([60, 40, 120]); c.corps2(''); c.poser({ mode, arrache: 1, appuie: 1, chariot: 420 }); vus.add('A'); conclure('montre', 'La machine ne s’arrête pas !', 'Le bouton ne marchait plus depuis deux jours, et personne ne le savait.'); });
     });
   };
   const conclure = (g, v, t) => vus.size < 2 ? c.dire(g, v, t, ['Essayer l’autre branchement', () => { son('clic'); choisir(); }], true) : c.fini(g, v, t + (mode === 'A' ? ' <b>L’autre branchement, lui, aurait arrêté la machine tout de suite.</b>' : ' <b>C’est ce branchement qu’on choisit.</b>'));
@@ -239,20 +239,20 @@ Object.assign(LECONS, {
       ['Il réfléchit à ce qui serait le mieux', 'non', 'Non.', 'Il suit sa règle, rien de plus. Ce qu’aucun capteur ne lui dit, il ne le sait pas.']] },
     ecrans: [
       { scene: 'tri', pose: { boites: [{ g: 0, x: 60 }, { g: 1, x: 150 }, { g: 0, x: 326 }], yeux: 0 }, titre: 'Des milliers de boîtes par heure, et ce bras ne pousse que les grandes. Comment fait-il ?', texte: 'Ici, Filou est en visite : en vrai, on regarde, on ne touche pas.', choix: [
-        ['Quelqu’un appuie sur un bouton', '', 'Essaie de tenir ce rythme.', 'Tu vas vite comprendre pourquoi on ne fait pas comme ça.'],
+        ['Quelqu’un appuie sur un bouton', 'non', '', 'À la main, personne ne tiendrait ce rythme. À l’écran, essaie d’abord toi-même.'],
         ['Des capteurs voient la taille', 'ok', 'Bien vu.', 'Mais voir ne suffit pas : il faut pousser au bon moment. À l’écran, essaie d’abord toi-même.'],
-        ['Il a appris tout seul', '', 'Rien d’aussi compliqué ici.', 'Une règle toute simple suffit. À l’écran, essaie d’abord toi-même.'],
+        ['Il a appris tout seul', 'non', '', 'Une règle toute simple suffit. À l’écran, essaie d’abord toi-même.'],
         ['Je ne sais pas', '', 'On va le construire.', 'À l’écran, essaie d’abord toi-même.']], bouton: 'Prendre la place du bras' },
       { scene: 'tri', pose: { yeux: 0 }, titre: 'Pousse seulement les grandes boîtes.', texte: 'Appuie quand une grande passe juste sous le bras jaune. Le tapis accélère.', jeu: 'trierMain' },
       { scene: 'tri', pose: {}, titre: 'Écris le programme du bras.', texte: 'Seules les grandes boîtes doivent tomber dans le bac.', jeu: 'programmerTri' },
       { scene: 'tri', pose: { boites: [{ g: 1, x: 118 }, { g: 0, x: 300 }], bas: 1, haut: 1 }, titre: 'C’est un automate.', texte: 'Un petit ordinateur très solide, dans une armoire électrique. Il <b>lit</b> ses capteurs, il <b>décide</b> avec sa règle, il <b>agit</b>. Puis il recommence, des dizaines de fois par seconde. L’ascenseur a le sien, fait pour lui.', bouton: 'Et s’il se trompe ?' },
-      { scene: 'tri', pose: { boites: [{ g: 1, x: 250 }], yeux: 1 }, apres: { boites: [{ g: 1, x: 250 }], yeux: 1, balance: 1 }, effet: { mot: [144, 242, 'Balance : 0 kg'] }, suite: 'Et si une boîte se coince ?', titre: 'Certaines grandes boîtes partent vides, et il ne le remarque pas. Que faut-il lui ajouter ?', choix: [
+      { scene: 'tri', pose: { boites: [{ g: 1, x: 250 }], yeux: 1 }, apres: { boites: [{ g: 1, x: 250 }], yeux: 1, balance: 1 }, effet: { mot: [144, 242, 'Balance : 0 kg'] }, suite: 'Et si une boîte se coince ?', titre: 'Certaines grandes boîtes partent vides, et il ne le remarque pas. Que faut-il lui ajouter ?', regle: 'Une machine ne sait que ce que ses capteurs lui disent.', choix: [
         ['Un programme plus intelligent', 'non', 'Ça ne suffira pas.', 'Aucun de ses capteurs ne pèse les boîtes. Le plus malin des programmes ne devine pas ce qu’on ne lui dit pas.'],
         ['Une balance sous le tapis', 'ok', 'Une balance, et il sait.', 'Il lui manque une information, pas de l’intelligence. <b>Une machine ne sait que ce que ses capteurs lui disent.</b>'],
         ['Un bras plus rapide', 'non', 'Il pousserait plus vite, sans en savoir plus.', 'Il lui manque une information.']] },
-      { scene: 'tri', pose: { boites: [{ g: 1, x: 236 }, { g: 0, x: 196 }], yeux: 1 }, apres: { boites: [{ g: 1, x: 236 }, { g: 0, x: 196 }], yeux: 1, arret: 1 }, effet: { geste: ['arret', 314, 110] }, titre: 'Une boîte se coince, et le tapis tourne encore. Que fais-tu ?', choix: [
-        ['Je tire dessus d’un coup sec', 'danger', 'Dangereux : il attrape plus vite que toi.', 'Une manche suffit. Et il ne sait pas que tu es là.'],
-        ['Je la pousse avec un bâton', 'danger', 'Dangereux aussi : ta main suit le bâton.', 'S’il est happé, tu n’as pas le temps de lâcher.'],
+      { scene: 'tri', pose: { boites: [{ g: 1, x: 236 }, { g: 0, x: 196 }], yeux: 1 }, apres: { boites: [{ g: 1, x: 236 }, { g: 0, x: 196 }], yeux: 1, arret: 1 }, effet: { geste: ['arret', 314, 110] }, titre: 'Une boîte se coince, et le tapis tourne encore. Que fais-tu ?', regle: 'Une machine qui tourne attrape plus vite qu’on ne lâche.', choix: [
+        ['Je tire dessus d’un coup sec', 'danger', 'Danger : il attrape plus vite que toi.', 'Une manche suffit. Et il ne sait pas que tu es là.'],
+        ['Je la pousse avec un bâton', 'danger', 'Danger : ta main suit le bâton.', 'S’il est happé, tu n’as pas le temps de lâcher.'],
         ['J’appuie sur le bouton rouge d’arrêt, et j’appelle la personne formée', 'ok', 'On arrête, et on appelle.', 'Ce bouton, tout le monde peut y toucher. La machine, non : même arrêtée, elle peut repartir. La personne formée la coupe et la bloque, puis elle retire la boîte.']] }]
   },
   rouge: {
@@ -262,22 +262,22 @@ Object.assign(LECONS, {
     soir: 'Pourquoi le courant passe-t-il tout le temps dans un bouton d’arrêt d’urgence, même quand personne n’y touche ?',
     rappel: { q: 'Tu te souviens ? Le fil d’un bon bouton d’arrêt d’urgence est arraché. Que fait la machine ?', choix: [
       ['Elle s’arrête', 'ok', 'C’est ça.', 'Sans courant dans ce fil, elle s’arrête, comme si on avait appuyé.'],
-      ['Elle continue, il faut réparer le bouton', 'danger', 'Non, et heureusement.', 'Le bouton serait mort, et personne ne le saurait.']] },
+      ['Elle continue, il faut réparer le bouton', 'danger', 'Danger : le bouton serait mort.', 'Et personne ne le saurait.']] },
     ecrans: [
       { scene: 'rouge', pose: { muet: 1 }, titre: 'Tu appuies sur le gros bouton rouge, et la machine s’arrête. Que fait le bouton ?', choix: [
-        ['Il envoie du courant pour dire « stop »', '', 'Ça marcherait… presque toujours.', 'Tu vas voir ce qui se passe le jour où un fil lâche.'],
+        ['Il envoie du courant pour dire « stop »', 'non', '', 'Envoyer du courant marcherait… presque toujours. Tu vas voir ce qui se passe le jour où un fil lâche.'],
         ['Il coupe un courant', 'ok', 'Bien vu.', 'Mais pourquoi ce choix ? Essaie les deux.'],
-        ['Il prévient un surveillant', '', 'Ce serait bien trop long.', 'Il agit tout seul. Reste à voir comment.'],
+        ['Il prévient un surveillant', 'non', '', 'Prévenir quelqu’un, ce serait bien trop long. Il agit tout seul. Reste à voir comment.'],
         ['Je ne sais pas', '', 'On va essayer.', 'Il y a deux façons de le brancher.']], bouton: 'Essayer les deux' },
       { scene: 'rouge', pose: { muet: 1 }, titre: 'Comment brancher le bouton rouge ?', texte: 'À l’écran, on peut tout essayer. Choisis un branchement.', jeu: 'cabler' },
       { scene: 'rouge', pose: { mode: 'B', arrache: 1 }, titre: 'La panne aussi doit arrêter la machine.', texte: 'Le courant passe <b>tout le temps</b> dans le bouton. S’il manque, même à cause d’un fil arraché, la machine s’arrête. Souvent, on double ce circuit, et un appareil compare les deux. <b>Mais arrêtée ne veut pas dire coupée : la machine a toujours du courant.</b>', bouton: 'Et les gens, dans tout ça ?' },
-      { scene: 'rouge', pose: { mode: 'B' }, apres: { mode: 'B', appuie: 1 }, suite: 'Et si un capteur est scotché ?', titre: 'Quelque chose te paraît bizarre, mais tu n’es pas sûr. Tu appuies ?', choix: [
-        ['Non, j’attends d’être sûr', 'danger', 'Trop tard, peut-être.', 'Un accident prend moins d’une seconde.'],
+      { scene: 'rouge', pose: { mode: 'B' }, apres: { mode: 'B', appuie: 1 }, suite: 'Et si un capteur est scotché ?', titre: 'Quelque chose te paraît bizarre, mais tu n’es pas sûr. Tu appuies ?', regle: 'Une machine arrêtée pour rien, ça se rattrape. Un accident, non.', choix: [
+        ['Non, j’attends d’être sûr', 'danger', 'Danger : il sera peut-être trop tard.', 'Un accident prend moins d’une seconde.'],
         ['Oui, tout de suite', 'ok', 'Arrêtée pour rien ? Tant mieux.', 'Une machine arrêtée pour rien, ça se rattrape. Une main, non. Tout le monde a le droit d’appuyer.'],
-        ['Non, c’est au chef de décider', 'danger', 'Ce bouton est à tout le monde.', 'Le chef est peut-être à l’autre bout de l’usine.']] },
-      { scene: 'chaine', pose: { porte: 1, croit: [1, 1, 1, 1], roule: 1 }, apres: { porte: 1, croit: [1, 0, 1, 1] }, effet: { geste: ['arret', 236, 52] }, titre: 'Quelqu’un a scotché le capteur de la porte : la machine tourne porte ouverte. Que fais-tu ?', choix: [
-        ['Rien, on travaille plus vite comme ça', 'danger', 'Dangereux : un jour, un bras passe.', 'Le capteur croit la porte fermée. Ce jour-là, rien ne s’arrête.'],
-        ['Je fais juste attention', 'danger', 'Ça ne suffit pas.', 'Toi, tu le sais. La personne qui arrive demain matin, non.'],
+        ['Non, c’est au chef de décider', 'danger', 'Danger : le chef est peut-être loin.', 'Ce bouton est à tout le monde.']] },
+      { scene: 'chaine', pose: { porte: 1, croit: [1, 1, 1, 1], roule: 1 }, apres: { porte: 1, croit: [1, 0, 1, 1] }, effet: { geste: ['arret', 236, 52] }, titre: 'Quelqu’un a scotché le capteur de la porte : la machine tourne porte ouverte. Que fais-tu ?', regle: 'Une sécurité qu’on a trompée ne protège plus personne.', choix: [
+        ['Rien, on travaille plus vite comme ça', 'danger', 'Danger : un jour, un bras passe.', 'Le capteur croit la porte fermée. Ce jour-là, rien ne s’arrête.'],
+        ['Je fais juste attention', 'danger', 'Danger : faire attention ne suffit pas.', 'Toi, tu le sais. La personne qui arrive demain matin, non.'],
         ['J’appuie sur l’arrêt, et je préviens le responsable', 'ok', 'Stop, et on prévient le responsable.', 'Une sécurité qu’on a trompée, c’est une machine sans sécurité. On ne la relance pas avant qu’elle soit réparée.']] }]
   },
   rideau: {
@@ -291,18 +291,18 @@ Object.assign(LECONS, {
     ecrans: [
       { scene: 'presse', pose: { cm: 30, x: 196, mesure: 0, vu: 1, plat: .2 }, titre: 'Ni porte, ni grille. Pourtant, la presse s’est arrêtée avant l’arrivée du gant. Qui l’a vu ?', choix: [
         ['Un rideau de rayons', 'ok', 'Bien vu.', 'Comme le portail, mais avec beaucoup de rayons, serrés les uns contre les autres.'],
-        ['Une caméra', '', 'Il en existe, mais pas ici.', 'Ici, c’est la barre blanche : un rideau de rayons. Chaque point en est un.'],
-        ['La presse sent la chaleur', '', 'Elle ne sent rien du tout.', 'C’est la barre blanche : un rideau de rayons. Chaque point en est un.'],
+        ['Une caméra', 'non', '', 'Des caméras, il en existe, mais pas ici. Regarde la barre blanche : chaque point est un rayon.'],
+        ['La presse sent la chaleur', 'non', '', 'La presse ne sent rien du tout. Regarde la barre blanche : chaque point est un rayon.'],
         ['Je ne sais pas', '', 'C’est la barre blanche.', 'Un rideau de rayons : chaque point en est un, invisible en vrai.']], bouton: 'Où le placer ?' },
       { scene: 'presse', pose: { cm: 10 }, titre: 'À quelle distance placer le rideau ?', texte: 'On essaie avec un gant bourré de mousse. Au ralenti.', jeu: 'placerRideau' },
       { scene: 'presse', pose: { cm: 30, x: 212, vu: 1, plat: .2 }, titre: 'La distance, c’est du temps.', texte: 'Rien ne s’arrête d’un coup : ni une voiture, ni une presse. Plus la machine est lente à s’arrêter, plus il faut la prévenir de loin. Des spécialistes le <b>calculent et le mesurent</b> pour chaque machine, et le vérifient ensuite.', bouton: 'Une question' },
-      { scene: 'presse', pose: { cm: 30, gant: 0, plat: 0 }, effet: { mot: [284, 60, 'Elle attend'] }, suite: 'Et pour ramasser un outil ?', titre: 'Le gant est retiré. Plus rien ne coupe le rideau. Que doit faire la presse ?', choix: [
-        ['Repartir tout de suite', 'danger', 'Surtout pas.', 'Quelqu’un est peut-être penché juste à côté.'],
+      { scene: 'presse', pose: { cm: 30, gant: 0, plat: 0 }, effet: { mot: [284, 60, 'Elle attend'] }, suite: 'Et pour ramasser un outil ?', titre: 'Le gant est retiré. Plus rien ne coupe le rideau. Que doit faire la presse ?', regle: 'Un rideau dégagé ne prouve pas que tout le monde est à l’abri.', choix: [
+        ['Repartir tout de suite', 'danger', 'Danger : quelqu’un est peut-être juste à côté.', 'Penché pour reprendre son gant, par exemple.'],
         ['Attendre qu’on la relance', 'ok', 'Elle attend qu’on la relance.', 'Le bouton pour la relancer est placé là d’où l’on voit toute la machine, jamais à l’intérieur.'],
-        ['Repartir au bout de 10 secondes', 'danger', 'Un délai ne voit personne.', 'Il ne dit pas si quelqu’un est encore là.']] },
-      { scene: 'presse', pose: { cm: 30, gant: 0, plat: .1, outil: 1 }, apres: { cm: 30, gant: 0, plat: .1, vu: 1, cale: 1, outil: 1 }, effet: { geste: ['cadenas', 286, 120, 'Coupée, bloquée'] }, titre: 'Un outil est tombé sous la presse. Le rideau l’a arrêtée. Tu le ramasses ?', choix: [
-        ['Oui, elle est arrêtée', 'danger', 'Arrêtée ne veut pas dire coupée.', 'Elle a toujours du courant, et sa partie lourde est toujours en l’air.'],
-        ['Oui, si un collègue surveille', 'danger', 'Il ne pourrait rien faire.', 'Personne n’est plus rapide qu’une presse.'],
+        ['Repartir au bout de 10 secondes', 'danger', 'Danger : un délai ne voit personne.', 'Il ne dit pas si quelqu’un est encore là.']] },
+      { scene: 'presse', pose: { cm: 30, gant: 0, plat: .1, outil: 1 }, apres: { cm: 30, gant: 0, plat: .1, vu: 1, cale: 1, outil: 1 }, effet: { geste: ['cadenas', 286, 120, 'Coupée, bloquée'] }, titre: 'Un outil est tombé sous la presse. Le rideau l’a arrêtée. Tu le ramasses ?', regle: 'Même arrêtée, une presse peut repartir, ou sa partie lourde peut tomber.', choix: [
+        ['Oui, elle est arrêtée', 'danger', 'Danger : arrêtée ne veut pas dire coupée.', 'Elle a toujours du courant, et sa partie lourde est toujours en l’air.'],
+        ['Oui, si un collègue surveille', 'danger', 'Danger : ton collègue ne pourrait rien faire.', 'Personne n’est plus rapide qu’une presse.'],
         ['Non : on la coupe et on la bloque d’abord', 'ok', 'Coupée, bloquée, par quelqu’un de formé.', 'Arrêtée ne suffit pas : sa partie lourde doit être calée. Comment fait-on ? C’est la prochaine leçon.']] }]
   },
   cadenas: {
@@ -310,29 +310,29 @@ Object.assign(LECONS, {
     accroche: 'Trois personnes réparent une machine, de l’intérieur. Dehors, quelqu’un veut la relancer. Qu’est-ce qui l’en empêche ?',
     sais: 'Couper ne suffit pas : il faut empêcher qu’on remette le courant.',
     soir: 'Trois personnes réparent une machine. Pourquoi faut-il trois cadenas, et pas un seul ?',
-    rappel: { q: 'Tu te souviens ? Dans une usine, il reste un cadenas sur l’interrupteur. Qu’est-ce que ça veut dire ?', choix: [
+    rappel: { q: 'Tu te souviens ? Dans une usine, il reste un cadenas sur l’interrupteur. Qu’est-ce que ça veut dire ?', regle: 'Chacun pose son cadenas avant d’entrer, et ne l’enlève qu’une fois sorti.', choix: [
       ['Quelqu’un est peut-être encore dedans', 'ok', 'C’est ça.', 'Un cadenas, c’est une personne. On ne l’enlève pas à sa place.'],
-      ['Quelqu’un l’a oublié, on peut le casser', 'danger', 'Jamais : quelqu’un est peut-être dedans.', 'Tant qu’on ne sait pas où est cette personne, la machine ne bouge pas.']] },
+      ['Quelqu’un l’a oublié, on peut le casser', 'danger', 'Danger : quelqu’un est peut-être dedans.', 'Dans le doute, on n’y touche pas.']] },
     ecrans: [
       { grave: 1, scene: 'consigne', pose: { coupe: 1, dedans: ['I', 'M', 'S'] }, titre: 'Trois personnes sont dans la machine, et elle est coupée. Quel est le plus grand danger ?', choix: [
         ['Que quelqu’un la remette en marche', 'ok', 'Bien vu.', 'Dehors, un collègue voit une machine arrêtée, et il ne sait pas pourquoi.'],
-        ['Qu’il fasse trop sombre', '', 'Gênant, mais il y a pire.', 'Imagine un collègue qui passe devant l’interrupteur.'],
-        ['Aucun, elle est coupée', '', 'C’est ce qu’on croit.', 'Une poignée, ça se tourne dans les deux sens.'],
+        ['Qu’il fasse trop sombre', 'non', '', 'Le noir, c’est gênant, mais il y a pire. Imagine un collègue qui passe devant l’interrupteur.'],
+        ['Aucun, elle est coupée', 'danger', 'Danger : quelqu’un peut la remettre en marche.', 'Une poignée, ça se tourne dans les deux sens.'],
         ['Je ne sais pas', '', 'Pense à l’interrupteur.', 'Une poignée, ça se tourne dans les deux sens.']], bouton: 'Préparer la réparation' },
       { grave: 1, scene: 'consigne', pose: { tourne: 1, dehors: ['I', 'M', 'S'] }, titre: 'L’équipe doit entrer dans la machine.', texte: 'Quatre gestes. Lequel en premier ?', jeu: 'consigner' },
       { grave: 1, scene: 'consigne', pose: { coupe: 1, cad: ['I', 'M', 'S'], dedans: ['I', 'M', 'S'] }, titre: 'Un cadenas, c’est quelqu’un.', texte: 'Chacun pose le sien, et garde sa clé sur lui. La poignée reste bloquée tant qu’il en reste un. Et ce n’est pas tout : on vide ce qui peut encore bouger (un ressort, de l’air comprimé, une pièce en hauteur), et on mesure qu’il n’y a plus de courant. <b>Ces gestes sont réservés à des personnes formées et désignées pour ça.</b>', bouton: 'La réparation est finie' },
-      { scene: 'consigne', pose: { coupe: 1, cad: ['I', 'S'], dehors: ['M'], ferme: 1 }, effet: { vois: [[41, 208, 24, 28], [105, 208, 24, 28]] }, suite: 'Et si Sam ne répond pas ?', titre: 'La machine est refermée. Qui est peut-être encore dedans ?', choix: [
+      { scene: 'consigne', pose: { coupe: 1, cad: ['I', 'S'], dehors: ['M'], ferme: 1 }, effet: { vois: [[41, 208, 24, 28], [105, 208, 24, 28]] }, suite: 'Et si Sam ne répond pas ?', titre: 'La machine est refermée. Qui est peut-être encore dedans ?', regle: 'Chacun son cadenas : tant qu’il est posé, la personne est peut-être dedans.', choix: [
         ['Marc', 'non', 'Non, il est devant toi.', 'Et son cadenas bleu n’est plus là.'],
         ['Inès et Sam', 'ok', 'Leurs cadenas parlent pour eux.', 'Ils sont encore là, donc Inès et Sam aussi, peut-être. Et même sans cadenas, on regarde dedans avant de relancer.'],
-        ['Personne, puisqu’elle est refermée', 'danger', 'Dangereux : fermée ne veut pas dire vide.', 'Une porte ne dit pas qui est derrière. Regarde les cadenas.']] },
-      { scene: 'consigne', pose: { coupe: 1, cad: ['S'], dehors: ['I', 'M'], ferme: 1 }, effet: { vois: [[105, 208, 24, 28]], mot: [252, 160, 'Elle attend Sam'] }, suite: 'Et chez moi ?', titre: 'Il reste le cadenas de Sam. Sam ne répond pas au téléphone. Le chef est pressé. Que fait-on ?', choix: [
-        ['On casse le cadenas, c’est un oubli', 'danger', 'Et si ce n’en est pas un ?', 'Sam est peut-être dedans, et blessé. C’est peut-être pour ça que le téléphone sonne dans le vide.'],
+        ['Personne, puisqu’elle est refermée', 'danger', 'Danger : fermée ne veut pas dire vide.', 'Une porte ne dit pas qui est derrière. Regarde les cadenas.']] },
+      { scene: 'consigne', pose: { coupe: 1, cad: ['S'], dehors: ['I', 'M'], ferme: 1 }, effet: { vois: [[105, 208, 24, 28]], mot: [252, 160, 'Elle attend Sam'] }, suite: 'Et chez moi ?', titre: 'Il reste le cadenas de Sam. Sam ne répond pas au téléphone. Le chef est pressé. Que fait-on ?', regle: 'Un cadenas n’est jamais « un oubli » tant qu’on n’a pas vu la personne.', choix: [
+        ['On casse le cadenas, c’est un oubli', 'danger', 'Danger : et si ce n’était pas un oubli ?', 'Sam est peut-être dedans, et blessé. C’est peut-être pour ça que le téléphone sonne dans le vide.'],
         ['On cherche Sam, et la machine attend', 'ok', 'Sam d’abord, la machine après.', 'Tant qu’on ne sait pas où est Sam, rien ne bouge. L’usine a une règle écrite pour ce cas, et on ne décide jamais seul.'],
-        ['On relance tout doucement', 'danger', 'Même doucement, non.', 'Une machine ne sait pas être douce avec quelqu’un.']] },
-      { scene: 'tableau', pose: { mot: 1, fait: ['court', 'disjoncteur', 'personne', 'enquete'] }, effet: { vois: [[180, 158, 80, 46]], mot: [180, 231, 'Allô, Paul ?'] }, titre: 'Chez toi, une manette est baissée, avec un mot : « Ne pas toucher, Paul ». Paul est sorti. Tu veux de la lumière.', choix: [
-        ['Je la relève, juste une minute', 'danger', 'Dangereux : Paul a peut-être les mains sur les fils.', 'Rien ne te dit que Paul n’est pas revenu.'],
+        ['On relance tout doucement', 'danger', 'Danger : une machine ne sait pas être douce.', 'Même au ralenti, elle peut écraser quelqu’un.']] },
+      { scene: 'tableau', pose: { mot: 1, fait: ['court', 'disjoncteur', 'personne', 'enquete'] }, effet: { vois: [[180, 158, 80, 46]], mot: [180, 231, 'Allô, Paul ?'] }, titre: 'Chez toi, une manette est baissée, avec un mot : « Ne pas toucher, Paul ». Paul est sorti. Tu veux de la lumière.', regle: 'Une manette baissée protège peut-être quelqu’un qui travaille plus loin.', choix: [
+        ['Je la relève, juste une minute', 'danger', 'Danger : Paul a peut-être les mains sur les fils.', 'Rien ne te dit que Paul n’est pas revenu.'],
         ['Je n’y touche pas, et j’appelle Paul', 'ok', 'Un mot, ça se respecte.', 'Son mot n’empêche personne d’agir : il compte sur toi. Et même sans mot, on demande qui a baissé une manette avant de la relever.'],
-        ['Je la relève si je ne vois personne', 'danger', 'Dangereux : tu ne vois pas tout.', 'Depuis le tableau, on ne voit pas toute la maison.']] }]
+        ['Je la relève si je ne vois personne', 'danger', 'Danger : tu ne vois pas tout.', 'Depuis le tableau, on ne voit pas toute la maison.']] }]
   },
   arretee: {
     titre: 'Qui a arrêté la machine ?', objet: 'Trois arrêts, trois coupables. Trouve-les sans rien démonter.',
@@ -344,15 +344,15 @@ Object.assign(LECONS, {
       ['Du côté du moteur', 'non', 'Non.', 'Le moteur attend l’ordre. La machine ne le donne pas, parce qu’elle croit le bac plein.']] },
     ecrans: [
       { scene: 'chaine', pose: { miette: 1, croit: [1, 1, 1, 0] }, titre: 'Deux heures du matin, tout est arrêté, et rien n’est cassé. Par où commencer ?', choix: [
-        ['Changer le moteur', '', 'Ce serait long, et sûrement pour rien.', 'Le moteur attend peut-être juste un ordre.'],
-        ['Tout éteindre et rallumer', '', 'Tentant. Mais elle s’arrêterait encore.', 'Et on aurait perdu l’indice.'],
+        ['Changer le moteur', 'non', '', 'Changer le moteur serait long, et sûrement pour rien. Il attend peut-être juste un ordre.'],
+        ['Tout éteindre et rallumer', 'danger', 'Danger : quelqu’un est peut-être dedans.', 'On ne relance jamais sans savoir pourquoi elle s’est arrêtée. Et on aurait perdu l’indice.'],
         ['Regarder ce que la machine croit', 'ok', 'Bien vu.', 'Ses voyants racontent ce que ses capteurs lui disent.'],
         ['Je ne sais pas', '', 'Regarde le panneau, en bas.', 'Il montre ce que ses capteurs lui disent.']], bouton: 'Mener l’enquête' },
       { scene: 'chaine', pose: { porte: 1, croit: [0, 1, 1, 1] }, titre: 'Arrêt n° 1. Où est le problème ?', texte: 'Compare ce qu’elle croit et ce qui est vrai.', jeu: 'enqueterUsine' },
       { scene: 'chaine', pose: { roule: 1 }, titre: 'Trois endroits où chercher.', etapes: ['Ce qu’elle croit est vrai : quelque chose l’arrête, et elle a raison.', 'Ce qu’elle croit est faux : c’est du côté du capteur.', 'Elle donne l’ordre, et rien ne suit : c’est entre l’ordre et le moteur.'], apres: 'C’est la méthode des dépanneurs, dans une usine comme dans un ascenseur. <b>Tu sais où chercher. Ouvrir et réparer, c’est leur métier.</b>', bouton: 'Un dernier piège' },
-      { scene: 'chaine', pose: { miette: 1, croit: [1, 1, 1, 0] }, effet: { loin: [[190, 100, 205, 74]], geste: ['appel', 222, 50, 'On appelle'] }, titre: 'Tu vois la miette, juste là, sur le capteur. Tu l’enlèves du bout du doigt ?', choix: [
-        ['Oui, c’est une seconde', 'danger', 'Dangereux : elle peut repartir aussitôt.', 'Ce n’était pas une sécurité, juste une attente. Et ta main serait dedans.'],
-        ['Oui, mais avec un chiffon', 'danger', 'Dangereux : le chiffon n’y change rien.', 'Elle peut repartir dès que l’œil revoit.'],
+      { scene: 'chaine', pose: { miette: 1, croit: [1, 1, 1, 0] }, effet: { loin: [[190, 100, 205, 74]], geste: ['appel', 222, 50, 'On appelle'] }, titre: 'Tu vois la miette, juste là, sur le capteur. Tu l’enlèves du bout du doigt ?', regle: 'Une machine arrêtée attend peut-être juste un signal pour repartir.', choix: [
+        ['Oui, c’est une seconde', 'danger', 'Danger : elle peut repartir aussitôt.', 'Ce n’était pas une sécurité, juste une attente. Et ta main serait dedans.'],
+        ['Oui, mais avec un chiffon', 'danger', 'Danger : le chiffon n’y change rien.', 'Elle peut repartir dès que l’œil revoit.'],
         ['Non : j’appelle la personne formée', 'ok', 'Sans la miette, elle peut repartir.', 'La personne formée coupe, bloque, et seulement après, elle enlève la miette. <b>Une machine arrêtée attend peut-être juste que tu l’aides à repartir.</b>']] }]
   }
 });

@@ -56,7 +56,7 @@ JEUX.empiler = c => {
     p[i] = p[i] ? 0 : 1; const k = n(); jouer(); c.poser({ p, grille: k === 4 }); c.refocaliser(i);
     if (k === 4) {
       son('grille'); vibrer([30, 30, 160]); c.points([]);
-      return c.dire('non', 'Grillée !', 'Six volts pour une ampoule de 3 : trop poussé, son petit fil a fondu.', ['Mettre une ampoule neuve', () => {
+      return c.dire('', 'Grillée !', 'Six volts pour une ampoule de 3 : trop poussé, son petit fil a fondu.', ['Mettre une ampoule neuve', () => {
         neuve = true; p = [0, 0, 0, 0]; c.poser({ p }); c.titrer('Maintenant, juste ce qu’il faut.', 'Sur le culot de l’ampoule est écrit : 3 V.'); c.dire(); jouer();
       }], true);
     }
@@ -135,7 +135,7 @@ const camera = (points, textes, fini) => c => {
   const vus = new Set(); let actif = null;
   const voir = (id, x, y) => {
     c.poser({ x, y }); if (actif === id) return; actif = id; vus.add(id);
-    document.querySelector(`.pt[data-id="${id}"]`)?.classList.add('vu'); son(textes[id][0] === 'danger' ? 'danger' : 'clic');
+    document.querySelector(`.pt[data-id="${id}"]`)?.classList.add('vu'); son(textes[id][0] === 'montre' ? 'danger' : 'clic');
     fini(id, vus) ? (c.arreter(), c.fini(...textes[id])) : c.dire(...textes[id]);
   };
   c.points(points.map(p => [...p]), id => { const p = points.find(q => q[0] === id); voir(id, p[1], p[2]); }, { silence: true });
@@ -146,7 +146,7 @@ JEUX.camera = camera([['prise', 56, 108, 'Regarder la prise'], ['cordon', 98, 21
 }, (id, vus) => vus.size === 3);
 JEUX.camera2 = camera([['chargeur', 55, 96, 'Regarder le chargeur du téléphone'], ['box', 185, 117, 'Regarder la box internet'], ['prise', 294, 202, 'Regarder la prise du mur']], {
   chargeur: ['', 'Tiède : c’est normal.', 'Un chargeur qui travaille chauffe un peu.'], box: ['', 'Tiède : c’est normal.', 'Elle reste allumée toute la journée.'],
-  prise: ['danger', 'Cette prise est brûlante.', 'Dedans, un fil mal serré freine le courant. Prise très chaude, brunie, odeur de brûlé : <b>on n’y touche pas, on coupe le disjoncteur général, on appelle un électricien. Fumée ou flammes : on sort, puis 18 ou 112.</b>']
+  prise: ['montre', 'Danger : cette prise est brûlante.', 'Dedans, un fil mal serré freine le courant. Prise très chaude, brunie, odeur de brûlé : <b>on n’y touche pas, on coupe le disjoncteur général, on appelle un électricien. Fumée ou flammes : on sort, puis 18 ou 112.</b>']
 }, id => id === 'prise');
 
 SCENES.frein = { svg: svg(`${FOND}<circle class="halo" cx="180" cy="150" r="170" fill="url(#g-halo)"/><path d="M-900 116H70L96 142H264L290 116H1260V184H290L264 158H96L70 184H-900Z" fill="#B87A4B"/><path d="M-900 116H70L82 128H-900ZM290 116H1260V128H278Z" fill="#D79A6A"/><path class="fin" d="M92 150H268" stroke-width="18" stroke-linecap="butt"/>
@@ -197,7 +197,7 @@ JEUX.soiree = c => {
     const w = total(), manque = BESOINS[e][1].filter(x => !ou[x]).map(x => ARTICLES[x]);
     if (w > LIMITE) { son('danger'); vibrer([60, 40, 120]); return c.dire('danger', 'Trop pour ce cordon.', e === 2 ? 'Il chauffe, et rien ne s’arrête tout seul. Retouche un des deux gros appareils pour le mettre au mur.' : 'Il chauffe, et rien ne s’arrête tout seul. Débranche un gros appareil.'); }
     if (manque.length) return Object.keys(ou).length || e ? c.dire('', 'Il manque ' + (manque.length > 1 ? manque.slice(0, -1).join(', ') + ' et ' : '') + manque.at(-1) + '.', '') : c.dire();
-    if (e === 2 && ou.radiateur !== 'mur') return c.dire('non', 'Ça tient, mais échange-les.', 'Un radiateur tourne des heures : c’est lui qui doit avoir sa prise au mur, pour lui tout seul.');
+    if (e === 2 && ou.radiateur !== 'mur') return c.dire('', 'Ça tient, mais échange-les.', 'Un radiateur tourne des heures : c’est lui qui doit avoir sa prise au mur, pour lui tout seul.');
     if (e < 2) { son('juste'); n.classList.add('fige'); return c.dire('juste', w > 1000 ? 'Ça passe sur celle-ci.' : 'Large.', w > 1000 ? `${nf(w)} watts. Lis toujours la limite de la tienne. Ce qui chauffe est mieux directement au mur.` : `${nf(w)} watts, presque rien.`, ['La suite', () => { e++; n.classList.remove('fige'); etape(); }], true); }
     son('fete'); lueur(); n.remove(); c.fini('juste', 'Soirée réussie.', 'Le radiateur a sa prise à lui. Encore mieux : l’éteindre le temps du thé. Plusieurs prises du mur partagent souvent le même fil, caché dedans, et lui aussi peut chauffer.');
   };
@@ -243,7 +243,7 @@ JEUX.garder = c => {
     if (!reste.length) { // le cas que le gardien ne peut pas voir
       c.poser({ part: 9, revient: 9, deux: 1, mystere: 1 }); son('danger'); vibrer([60, 40, 200]);
       const m = temps.reduce((a, x) => a + x, 0) / temps.length;
-      return c.fini('danger', 'Ça, le gardien ne peut pas le voir.', `9 partent, 9 reviennent. Pourtant, quelqu’un touche <b>les deux fils à la fois</b> : le courant passe de l’un à l’autre à travers lui, et rien ne manque. <span class="score">Ton temps : ${nf(Math.round(m * 10) / 10)}\u00a0s. Le vrai : moins de 0,3\u00a0s.</span>`);
+      return c.fini('montre', 'Ça, le gardien ne peut pas le voir.', `9 partent, 9 reviennent. Pourtant, quelqu’un touche <b>les deux fils à la fois</b> : le courant passe de l’un à l’autre à travers lui. Il peut en mourir, et rien ne manque. <span class="score">Ton temps : ${nf(Math.round(m * 10) / 10)}\u00a0s. Le vrai : moins de 0,3\u00a0s.</span>`);
     }
     const i = reste.shift(), [p, r, qui] = CAS[i], fuite = p !== r, bon = coupe === fuite;
     c.poser({ part: p, revient: r, fuite, coupe, mystere: 1 }); if (bon) temps.push(dt); else if (fuite) reste.push(i);
@@ -266,14 +266,14 @@ Object.assign(LECONS, {
     ecrans: [
       { scene: 'piles', pose: { p: [1, 0, 0, 0] }, apres: { p: [1, 1, 0, 0] }, titre: 'Avec une pile, l’ampoule rougeoie à peine. J’en ajoute une. À ton avis ?', choix: [
         ['Elle brille plus fort', 'ok', 'Bien vu.', 'Deux piles à la suite poussent plus fort.'],
-        ['Elle brille pareil, plus longtemps', '', 'Regarde : plus fort.', 'Bout à bout, les deux poussées s’ajoutent.'],
-        ['Elle grille', '', 'Pas encore.', 'Mais tu vas pouvoir essayer.'],
+        ['Elle brille pareil, plus longtemps', 'non', '', 'Bout à bout, les deux poussées s’ajoutent.'],
+        ['Elle grille', 'non', '', 'Pour la griller, il faudrait pousser encore plus. Tu vas pouvoir essayer.'],
         ['Je ne sais pas', '', 'Regarde : plus fort.', 'Bout à bout, les deux poussées s’ajoutent.']], bouton: 'À moi' },
       { scene: 'piles', pose: { p: [0, 0, 0, 0] }, titre: 'Ajoute des piles, une par une.', texte: 'Touche une place vide. À l’écran seulement, une barrette de métal remplace les piles absentes.', jeu: 'empiler' },
       { scene: 'piles', pose: { p: [1, 1, 0, 0] }, titre: 'Cette poussée s’appelle la tension.', texte: 'Elle se compte en <b>volts</b>. Une pile pousse à 1,5 volt. À la suite, on additionne.', bouton: 'Et si une pile est à l’envers ?' },
       { scene: 'piles', pose: { p: [1, -1, 1, 0], pour: 4.5 }, titre: 'Trois piles neuves, et ça rougeoie à peine. Trouve l’erreur.', texte: 'Touche une pile pour la retourner.', jeu: 'retourner' },
       { titre: 'Du plus doux au plus fort.', texte: 'Touche-les dans l’ordre de leur poussée.', jeu: 'ranger' },
-      { scene: 'piles', pose: { p: [1, 1, 1, 0], pour: 6, trou: 1 }, effet: { vois: [[288, 237, 42, 28]], mot: [288, 130, 'Rien ne passe'] }, titre: 'Un jouet prend quatre piles à la suite. Tu en mets trois, toutes neuves. Que fait-il ?', texte: 'Dans un jouet, pas de barrette pour remplacer la quatrième.', choix: [
+      { scene: 'piles', pose: { p: [1, 1, 1, 0], pour: 6, trou: 1 }, effet: { vois: [[288, 237, 42, 28]], mot: [288, 130, 'Rien ne passe'] }, titre: 'Un jouet prend quatre piles à la suite. Tu en mets trois, toutes neuves. Que fait-il ?', regle: 'À la suite, un seul trou suffit à couper le chemin.', texte: 'Dans un jouet, pas de barrette pour remplacer la quatrième.', choix: [
         ['Il marche, moins fort', 'non', 'On pourrait le croire.', 'Mais regarde la place vide : c’est un trou dans le chemin.'],
         ['Rien du tout', 'ok', 'Rien : il reste un trou.', 'Sans barrette, la place vide coupe le chemin. Trois piles ont beau pousser, rien ne peut faire le tour.'],
         ['Il marche, moins longtemps', 'non', 'Non.', 'Regarde la place vide.']] }]
@@ -288,21 +288,21 @@ Object.assign(LECONS, {
       ['Autant qu’il en est entré', 'ok', 'C’est ça.', 'S’il en revenait moins, c’est qu’il serait passé ailleurs.']] },
     ecrans: [
       { scene: 'compte', pose: {}, titre: 'Le courant traverse l’ampoule. Combien en ressort-il ?', texte: 'Les points lumineux sont des billes de courant.', choix: [
-        ['Un peu moins', '', 'Presque tout le monde le pense.', 'Vérifie-le toi-même.'],
+        ['Un peu moins', 'non', '', 'Presque tout le monde croit qu’il en manque. Vérifie-le toi-même.'],
         ['Autant qu’il en est entré', 'ok', 'Prouve-le.', 'Tu as quatre endroits pour compter.'],
-        ['Plus rien', '', 'Comment ferait-il le tour ?', 'Va compter.'],
+        ['Plus rien', 'non', '', 'Si rien ne ressortait, comment ferait-il le tour ? Va compter.'],
         ['Je ne sais pas', '', 'Alors, on compte.', 'C’est le plus sûr.']], bouton: 'Compter' },
       { scene: 'compte', pose: {}, titre: 'Trouve l’endroit où il passe moins de courant.', texte: 'Touche un rond : on compte les billes qui passent.', jeu: 'compter' },
       { scene: 'velo', pose: {}, titre: 'Le courant ne s’use pas.', texte: 'Une chaîne de vélo revient toujours entière, et pourtant elle a fait tourner la roue. L’ampoule prend de l’<b>énergie</b>, pas du courant. Lui se compte en <b>ampères</b>.', bouton: 'Je vérifie' },
-      { scene: 'deux', pose: {}, apres: { on: 1 }, suite: 'Alors, qui vide la pile ?', titre: 'Deux ampoules identiques, à la suite. Laquelle brillera le plus ?', choix: [
+      { scene: 'deux', pose: {}, apres: { on: 1 }, suite: 'Alors, qui vide la pile ?', titre: 'Deux ampoules identiques, à la suite. Laquelle brillera le plus ?', regle: 'Dans une seule boucle, le courant est le même partout.', choix: [
         ['La première : elle se sert avant', 'non', 'Non.', 'Rien ne s’use en route : la deuxième en reçoit autant.'],
         ['Les deux pareil', 'ok', 'Même courant, même lumière.', 'Le même courant traverse les deux, au même moment.'],
         ['La dernière', 'non', 'Non.', 'Le même courant traverse les deux.']] },
-      { scene: 'compte', pose: {}, apres: { vide: 1 }, effet: { mot: [88, 176, 'Pile vide'] }, titre: 'Alors, pourquoi une pile se vide-t-elle ?', choix: [
+      { scene: 'compte', pose: {}, apres: { vide: 1 }, effet: { mot: [88, 176, 'Pile vide'] }, titre: 'Alors, pourquoi une pile se vide-t-elle ?', regle: 'Le courant revient en entier. Ce que l’ampoule prend, c’est de l’énergie.', choix: [
         ['Elle a perdu ses billes de courant', 'non', 'Elles reviennent toutes.', 'Tu l’as compté : 12 partent, 12 reviennent.'],
         ['Elle n’a plus l’énergie de pousser', 'ok', 'Les billes sont là, pas la force.', 'C’est l’énergie qui est partie, en lumière et en chaleur.'],
         ['L’ampoule en a gardé un peu', 'non', 'Non.', 'Il en ressort autant qu’il en entre.']] },
-      { scene: 'gardien', pose: { part: 10, revient: 8 }, titre: 'Tiens. 10 partent, et 8 reviennent.', texte: 'Rien ne se perd. Deux billes ont donc pris <b>un autre chemin</b>. Et si ce chemin, c’était toi ? Dans beaucoup de maisons, un gardien surveille ça. Bientôt, tu prendras son poste.', bouton: 'Finir la leçon' }]
+      { scene: 'gardien', pose: { part: 10, revient: 8 }, titre: 'Tiens. 10 partent, et 8 reviennent.', texte: 'Rien ne se perd. Deux billes ont donc pris <b>un autre chemin</b>. Et si ce chemin, c’était toi ? Dans beaucoup de maisons, un gardien surveille ça. Bientôt, tu prendras son poste.' }]
   },
   grillepain: {
     titre: 'Pourquoi le grille-pain rougit', objet: 'Prends une caméra qui voit la chaleur.',
@@ -315,16 +315,16 @@ Object.assign(LECONS, {
     ecrans: [
       { scene: 'cuisine', pose: {}, titre: 'Cette loupe voit la chaleur. Promène-la.', texte: 'Glisse le doigt sur le dessin, ou touche les ronds.', jeu: 'camera' },
       { scene: 'cuisine', pose: { x: 236, y: 182 }, titre: 'C’est le même courant partout. Pourquoi seuls ces fils rougissent ?', choix: [
-        ['Ils reçoivent plus de courant', '', 'Non : tu l’as compté.', 'Dans une boucle, c’est le même courant partout. Cherche ce qui le gêne.'],
+        ['Ils reçoivent plus de courant', 'non', '', 'Tu l’as compté : dans une boucle, c’est le même courant partout. Et freiner, ça chauffe.'],
         ['Ils freinent le courant', 'ok', 'Exact.', 'Et freiner, ça chauffe.'],
-        ['Ils sont plus près de la prise', '', 'Non.', 'L’ordre ne compte pas. Cherche ce qui le gêne.'],
-        ['Je ne sais pas', '', 'On va le sentir.', 'Avec le doigt.']], bouton: 'Essayer' },
+        ['Ils sont plus près de la prise', 'non', '', 'L’ordre ne compte pas. Et freiner, ça chauffe.'],
+        ['Je ne sais pas', '', 'On va le sentir.', 'Du bout du doigt, mais à l’écran seulement.']], bouton: 'Essayer' },
       { scene: 'frein', pose: {}, titre: 'Frotte le fil fin, vite, avec le doigt.', texte: 'À l’écran seulement : un vrai fil, on n’y touche pas.', jeu: 'frotter' },
       { scene: 'frein', pose: { t: .85 }, titre: 'Ce frein s’appelle la résistance.', texte: 'Un gros fil freine peu : il chauffe à peine, sauf si trop de courant y passe. Un fil fin, d’un métal choisi pour ça, rougit. Elle se compte en <b>ohms</b>.', bouton: 'Et dans une maison ?' },
       { scene: 'salon', pose: { x: 185, y: 40 }, titre: 'Quelque chose chauffe trop, ici. Trouve-le.', texte: 'Promène la loupe.', jeu: 'camera2' },
-      { scene: 'cuisine', pose: { sans: 1 }, apres: { sans: 1, hors: 1 }, effet: { geste: ['prise', 140, 50] }, titre: 'Une tranche est coincée dans le grille-pain. Que fais-tu ?', choix: [
-        ['Je la décroche avec un couteau', 'danger', 'Dangereux : la lame peut toucher un fil.', 'Et même grille-pain éteint, ce fil peut être sous tension.'],
-        ['Je l’éteins et j’y vais avec les doigts', 'danger', 'Dangereux : éteint n’est pas débranché.', 'Un fil peut rester sous tension. Et c’est brûlant.'],
+      { scene: 'cuisine', pose: { sans: 1 }, apres: { sans: 1, hors: 1 }, effet: { geste: ['prise', 140, 50] }, titre: 'Une tranche est coincée dans le grille-pain. Que fais-tu ?', regle: 'Éteint n’est pas débranché : un fil peut encore te tuer.', choix: [
+        ['Je la décroche avec un couteau', 'danger', 'Danger : la lame peut toucher un fil.', 'Et même grille-pain éteint, ce fil peut être sous tension.'],
+        ['Je l’éteins et j’y vais avec les doigts', 'danger', 'Danger : éteint n’est pas débranché.', 'Un fil peut rester sous tension. Et c’est brûlant.'],
         ['Je débranche et je laisse refroidir', 'ok', 'Débranché d’abord, froid ensuite.', 'Débranché, il n’est plus relié à rien. Une fois froid, retourne-le et secoue doucement.']] }]
   },
   multiprise: {
@@ -337,24 +337,24 @@ Object.assign(LECONS, {
       ['Le total des watts', 'ok', 'C’est ça.', 'Il doit rester sous la limite écrite dessus.']] },
     ecrans: [
       { scene: 'multi', pose: {}, titre: 'Six trous. Peut-on y brancher six appareils ?', choix: [
-        ['Oui, puisqu’il y a la place', '', 'Ça dépend lesquels.', 'Tu vas voir.'],
+        ['Oui, puisqu’il y a la place', 'non', '', 'Avoir la place ne suffit pas. Tu vas voir.'],
         ['Ça dépend lesquels', 'ok', 'Bien vu.', 'Voyons lesquels.'],
-        ['Non, jamais', '', 'Si, parfois.', 'Ça dépend lesquels.'],
+        ['Non, jamais', 'non', '', 'Parfois, ça passe. Tu vas voir.'],
         ['Je ne sais pas', '', 'Ça dépend lesquels.', 'Tu vas voir.']], bouton: 'Préparer la soirée' },
       { scene: 'multi', pose: {}, titre: 'Un film ce soir.', texte: 'Branche la télé, la box et la lampe.', jeu: 'soiree' },
       { scene: 'multi', pose: { m: ['tele', 'box', 'lampe', 'bouilloire'], mur: 'radiateur', autre: 1 }, titre: 'Dans ce cordon, tout s’additionne.', texte: 'Les <b>watts</b> disent ce que demande chaque appareil. Plus on en branche, plus il passe de courant, et même un gros fil finit par chauffer. La limite est écrite dessus, parfois plus basse que 3 500 W.', bouton: 'Je vérifie' },
-      { scene: 'multi', pose: { m: ['bouilloire', 'radiateur'] }, effet: { mot: [255, 200, 'Rien n’a coupé'] }, suite: 'Et s’il me manque une place ?', titre: 'La limite est dépassée. La multiprise s’arrête-t-elle toute seule ?', choix: [
-        ['Oui, toujours', 'danger', 'Non, et c’est le piège.', 'Beaucoup n’ont aucune sécurité.'],
-        ['Oui, si elle a un interrupteur', 'non', 'Non.', 'Ce bouton sert à l’éteindre, pas à la protéger.'],
+      { scene: 'multi', pose: { m: ['bouilloire', 'radiateur'] }, effet: { mot: [255, 200, 'Rien n’a coupé'] }, suite: 'Et s’il me manque une place ?', titre: 'La limite est dépassée. La multiprise s’arrête-t-elle toute seule ?', regle: 'Une multiprise toute simple, ce sont des trous et un cordon : rien n’y surveille le courant.', choix: [
+        ['Oui, toujours', 'danger', 'Danger : rien ne dit qu’elle va couper.', 'Beaucoup n’ont aucune sécurité.'],
+        ['Oui, si elle a un interrupteur', 'danger', 'Danger : ce bouton ne surveille rien.', 'Il sert à l’éteindre, pas à la protéger.'],
         ['Pas forcément', 'ok', 'Elle chauffe, et elle ne dit rien.', 'Beaucoup n’ont aucune sécurité. Elle peut chauffer en silence, derrière un meuble, jusqu’à prendre feu.']] },
-      { scene: 'multi', pose: { m: ['tele', 'box', 'lampe', 'chargeur'], plein: 1 }, apres: { m: ['tele', 'box', 'lampe', 'chargeur'] }, effet: { vois: [[292, 120, 48, 26]] }, suite: 'Et si ça sent le brûlé ?', titre: 'Tout est pris, et il te manque une place. Que fais-tu ?', choix: [
-        ['Je branche une multiprise sur l’autre', 'danger', 'Dangereux : un seul cordon porte tout.', 'Tout passe par le premier : il chauffe pour deux.'],
+      { scene: 'multi', pose: { m: ['tele', 'box', 'lampe', 'chargeur'], plein: 1 }, apres: { m: ['tele', 'box', 'lampe', 'chargeur'] }, effet: { vois: [[292, 120, 48, 26]] }, suite: 'Et si ça sent le brûlé ?', titre: 'Tout est pris, et il te manque une place. Que fais-tu ?', regle: 'Tout ce qu’on y branche passe par le même cordon.', choix: [
+        ['Je branche une multiprise sur l’autre', 'danger', 'Danger : un seul cordon porte tout.', 'Tout passe par le premier : il chauffe pour deux.'],
         ['Je débranche ce qui ne sert pas', 'ok', 'Et voilà, deux places.', 'Ou j’utilise une autre prise du mur. Une multiprise se branche toujours directement au mur.'],
-        ['J’ajoute un bloc à trois trous', 'danger', 'Dangereux : c’est toujours le même cordon.', 'Tout passe par lui, bloc ou multiprise.']] },
-      { scene: 'multi', pose: { m: ['bouilloire', 'radiateur'] }, apres: { m: ['bouilloire', 'radiateur'], coupe: 1 }, effet: { geste: ['coupe', 303, 214, 'Général coupé'] }, titre: 'La multiprise est brûlante et sent le brûlé. Que fais-tu ?', choix: [
-        ['Je la débranche vite, à la main', 'danger', 'Dangereux : le plastique a fondu.', 'Il ne protège plus tes doigts.'],
+        ['J’ajoute un bloc à trois trous', 'danger', 'Danger : c’est toujours le même cordon.', 'Tout passe par lui, bloc ou multiprise.']] },
+      { scene: 'multi', pose: { m: ['bouilloire', 'radiateur'] }, apres: { m: ['bouilloire', 'radiateur'], coupe: 1 }, effet: { geste: ['coupe', 303, 214, 'Général coupé'] }, titre: 'La multiprise est brûlante et sent le brûlé. Que fais-tu ?', regle: 'Odeur de brûlé : on n’y touche pas, on coupe au tableau. Fumée, flammes : on sort.', choix: [
+        ['Je la débranche vite, à la main', 'danger', 'Danger : le plastique a fondu.', 'Il ne protège plus tes doigts.'],
         ['Je coupe le disjoncteur général', 'ok', 'Coupé, sans la toucher.', 'Une fois froide, on la débranche avant de remettre le courant, et on la jette. Fondue dans la prise : on laisse coupé, électricien. <b>Fumée, flammes ? Tout le monde sort, on ferme la porte, 18 ou 112. Jamais d’eau.</b>'],
-        ['Je verse de l’eau dessus', 'danger', 'Dangereux : l’eau conduit le courant.', 'Elle peut l’amener jusqu’à toi.']] }]
+        ['Je verse de l’eau dessus', 'danger', 'Danger : l’eau conduit le courant.', 'Elle peut l’amener jusqu’à toi.']] }]
   },
   gardien: {
     titre: 'Prends le poste du gardien', objet: 'Compare ce qui part et ce qui revient. Coupe à temps.',
@@ -366,20 +366,20 @@ Object.assign(LECONS, {
       ['Rien ne manquait au retour', 'ok', 'C’est ça.', 'Le courant passe de l’un à l’autre, à travers la personne. On peut en mourir : même neuf, le gardien ne voit pas tout.']] },
     ecrans: [
       { grave: 1, scene: 'gardien', pose: { part: 10, revient: 8 }, apres: { part: 10, revient: 8, fuite: 1 }, titre: '10 billes partent, 8 reviennent. Où sont passées les deux autres ?', texte: 'Dessin simplifié : dans une maison, le courant va et vient très vite. Tu verras ça à l’atelier.', choix: [
-        ['L’appareil les a mangées', '', 'Non : le courant ne s’use pas.', 'Elles sont passées ailleurs. Regarde par où.'],
+        ['L’appareil les a mangées', 'non', '', 'Le courant ne s’use pas. Regarde par où elles sont passées.'],
         ['Elles ont pris un autre chemin', 'ok', 'Exact.', 'Regarde par où.'],
-        ['Elles sont en retard', '', 'Non.', 'Tout bouge en même temps. Elles sont passées ailleurs : regarde par où.'],
+        ['Elles sont en retard', 'non', '', 'Tout bouge en même temps : aucune ne traîne. Regarde par où elles sont passées.'],
         ['Je ne sais pas', '', 'Elles sont passées ailleurs.', 'Regarde par où.']], bouton: 'Prendre le poste' },
       { grave: 1, scene: 'gardien', pose: { part: 4, revient: 4, mystere: 1 }, titre: 'Tu es le gardien. Coupe s’il en manque.', texte: 'Le plus vite possible.', jeu: 'garder' },
       { grave: 1, scene: 'gardien', pose: { part: 50, revient: 47, coupe: 1 }, titre: 'Son vrai nom : le différentiel.', texte: 'Il compare l’aller et le retour. S’il en manque un tout petit peu trop, il coupe en moins de 0,3 seconde. On peut quand même être gravement blessé : <b>il limite l’accident, il ne l’efface pas.</b>', bouton: 'Et chez moi ?' },
-      { scene: 'gardien', pose: {}, apres: { coupe: 1, part: 0, revient: 0 }, effet: { vois: [[106, 175, 17]], mot: [70, 236, 'Il a coupé'] }, suite: 'Et s’il coupe pour de vrai ?', titre: 'Dans le tableau, on le reconnaît à son petit bouton marqué T, ou Test. À quoi sert-il ?', choix: [
+      { scene: 'gardien', pose: {}, apres: { coupe: 1, part: 0, revient: 0 }, effet: { vois: [[106, 175, 17]], mot: [70, 236, 'Il a coupé'] }, suite: 'Et s’il coupe pour de vrai ?', titre: 'Dans le tableau, on le reconnaît à son petit bouton marqué T, ou Test. À quoi sert-il ?', regle: 'Un différentiel peut tomber en panne sans que ça se voie.', choix: [
         ['À couper en cas d’urgence', 'non', 'Pas vraiment.', 'Pour couper, on baisse le disjoncteur général.'],
         ['À vérifier qu’il coupe encore', 'ok', 'Il coupe net : il marche encore.', 'On appuie de temps en temps, comme l’indique sa notice : il doit couper net, puis on remonte la manette. Une partie du logement s’éteint : on prévient avant, et jamais si un appareil médical est branché. S’il ne coupe pas : électricien.'],
         ['À régler sa force', 'non', 'Non.', 'Il ne se règle pas.']] },
-      { scene: 'gardien', pose: { part: 50, revient: 47, coupe: 1 }, apres: { part: 0, revient: 0, debranche: 1 }, effet: { mot: [298, 38, 'Débranchée'] }, suite: 'Il me protège de tout ?', titre: 'Le différentiel vient de couper. Personne n’est blessé. Que fais-tu ?', choix: [
-        ['Je le remonte jusqu’à ce qu’il tienne', 'danger', 'Dangereux : tu nourris la fuite.', 'Il a coupé parce qu’il en a vu une. Insister ne la répare pas.'],
+      { scene: 'gardien', pose: { part: 50, revient: 47, coupe: 1 }, apres: { part: 0, revient: 0, debranche: 1 }, effet: { mot: [298, 38, 'Débranchée'] }, suite: 'Il me protège de tout ?', titre: 'Le différentiel vient de couper. Personne n’est blessé. Que fais-tu ?', regle: 'S’il coupe, c’est qu’il a vu une fuite : on débranche, et on n’insiste pas.', choix: [
+        ['Je le remonte jusqu’à ce qu’il tienne', 'danger', 'Danger : tu nourris la fuite.', 'Il a coupé parce qu’il en a vu une. Insister ne la répare pas.'],
         ['Je débranche les appareils, je le remonte une fois', 'ok', 'Débranche d’abord, remonte une seule fois.', '<b>Fil abîmé, appareil mouillé, eau au sol ? On n’y touche pas, on laisse coupé : électricien.</b> Sinon, mains sèches, rebranche les appareils un par un : celui qui refait tout couper, on ne s’en sert plus. Il recoupe sans rien de branché : électricien.'],
-        ['Je bloque sa manette avec du ruban', 'danger', 'Dangereux : il a coupé pour une raison.', 'On ne force jamais une protection.']] },
+        ['Je bloque sa manette avec du ruban', 'danger', 'Danger : il a coupé pour une raison.', 'On ne force jamais une protection.']] },
       { grave: 1, scene: 'gardien', pose: {}, titre: 'Il ne remplace pas ta prudence.', texte: 'Il ne voit rien si tu touches deux fils à la fois : tu peux en mourir. Et des logements anciens n’en ont pas. <b>Un fil abîmé, on n’y touche jamais.</b>', bouton: 'Allumer la maison' }]
   }
 });

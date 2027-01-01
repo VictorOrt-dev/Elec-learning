@@ -32,7 +32,7 @@ JEUX.gruer = c => {
     c.dire('', { 74: ou === 'sol' ? 'Au-dessus de la voiture.' : 'Plus rien ici.', 182: 'Des canettes en aluminium.', 292: 'Au-dessus de la benne.' }[x], tient && x === 292 ? 'Lâche-la.' : tient ? 'La benne est à droite.' : x === 74 && ou === 'sol' ? 'Allume l’aimant.' : ou === 'benne' && x === 182 ? 'Allume l’aimant.' : '');
   });
   const alu = () => {
-    if (ou !== 'benne') return c.dire('non', 'Elles ne bougent pas.', 'Elles sont en aluminium. Prends plutôt la voiture.');
+    if (ou !== 'benne') return c.dire('', 'Elles ne bougent pas.', 'Elles sont en aluminium. Prends plutôt la voiture.');
     ferme = true; c.points([]); c.corps2(''); son('faux'); c.fini('juste', 'L’aluminium ne suit pas.', 'L’aimant attire l’acier et le laisse tomber quand on coupe. L’aluminium ne colle pas : c’est comme ça qu’on trie les déchets.');
   };
   b.onclick = () => {
@@ -200,7 +200,7 @@ JEUX.portes = c => {
     son(voie ? 'allume' : 'coupe'); vus.add(s); voie ? bons.add(s) : bons.delete(s);
     if (etape === 1) {
       if (vus.size < 2) return c.dire('', voie ? 'Ça charge.' : 'Bloqué.', voie ? 'Dans ce sens, les deux portes s’ouvrent. Et vers la gauche ?' : 'Les billes n’ont aucun passage. Et vers la droite ?');
-      etape = 2; c.panneau.style.display = 'none'; return c.dire('non', 'Une fois sur deux, rien.', 'Vers la gauche, les billes n’ont aucun passage. Il faut deux portes de plus.', ['Les poser', () => { c.panneau.style.display = ''; c.poser({ hd, bg }); c.titrer('Fais charger le téléphone dans les deux sens.', 'Touche un « ? » pour poser une porte, encore pour la retourner. Puis essaie.'); c.dire(); poser(); }], true);
+      etape = 2; c.panneau.style.display = 'none'; return c.dire('', 'Une fois sur deux, rien.', 'Vers la gauche, les billes n’ont aucun passage. Il faut deux portes de plus.', ['Les poser', () => { c.panneau.style.display = ''; c.poser({ hd, bg }); c.titrer('Fais charger le téléphone dans les deux sens.', 'Touche un « ? » pour poser une porte, encore pour la retourner. Puis essaie.'); c.dire(); poser(); }], true);
     }
     if (bons.size === 2) { c.points([]); c.corps2(''); lueur(); return c.fini('juste', 'Toujours dans le même sens.', 'Que la prise pousse à droite ou à gauche, le courant traverse le téléphone de haut en bas. Le va-et-vient est devenu un sens unique.'); }
     c.dire(voie ? 'juste' : 'non', voie ? 'Ça charge.' : 'Bloqué.', voie ? `Et vers la ${s === 'aller' ? 'gauche' : 'droite'} ?` : hd && bg ? 'Une porte au moins est dans le mauvais sens.' : 'Il manque une porte.');
@@ -264,18 +264,18 @@ Object.assign(LECONS, {
       ['Avec un aimant ordinaire, plus petit', 'non', 'Non.', 'Lui attire tout le temps, sans courant.']] },
     ecrans: [
       { scene: 'grue', pose: { x: 292, tient: 1, on: 1 }, titre: 'Une grue soulève une voiture, puis la lâche d’un coup. Comment son aimant s’éteint-il ?', choix: [
-        ['On l’éloigne de la voiture', '', 'Il l’emporterait avec lui.', 'Prends les commandes, tu vas voir.'],
+        ['On l’éloigne de la voiture', 'non', '', 'Si on l’éloignait, il emporterait la voiture avec lui. Prends les commandes, tu vas voir.'],
         ['On coupe le courant', 'ok', 'Bien vu.', 'Prends les commandes.'],
-        ['Une lame décolle la voiture', '', 'Pas besoin.', 'Prends les commandes, tu vas voir.'],
+        ['Une lame décolle la voiture', 'non', '', 'Pas besoin de lame. Prends les commandes, tu vas voir.'],
         ['Je ne sais pas', '', 'Essaie.', 'Prends les commandes.']], bouton: 'Prendre les commandes' },
       { scene: 'grue', pose: { x: 182, bas: 1 }, titre: 'Mets la voiture dans la benne.', texte: 'Touche un rond pour déplacer la grue.', jeu: 'gruer' },
       { scene: 'bobine', pose: {}, titre: 'Fabrique un aimant avec du fil.', texte: 'Touche le clou pour enrouler. À l’écran seulement.', jeu: 'enrouler' },
       { scene: 'bobine', pose: { n: 20 }, titre: 'Un fil où passe le courant devient un aimant.', texte: 'Tout droit, il attire à peine. Enroulé, chaque tour s’ajoute aux autres. C’est un <b>électroaimant</b>.', bouton: 'Et si je retourne la pile ?' },
-      { scene: 'boussole', pose: { sens: 1 }, apres: { sens: -1 }, suite: 'Et dans le disjoncteur ?', titre: 'Une boussole est posée à côté. Tu retournes la pile. Que fait l’aiguille ?', choix: [
+      { scene: 'boussole', pose: { sens: 1 }, apres: { sens: -1 }, suite: 'Et dans le disjoncteur ?', titre: 'Une boussole est posée à côté. Tu retournes la pile. Que fait l’aiguille ?', regle: 'Quand le courant change de sens, l’aimant qu’il fait change de sens aussi.', choix: [
         ['Rien', 'non', 'Elle bouge, au contraire.', 'Le courant va maintenant dans l’autre sens.'],
         ['Elle se retourne', 'ok', 'Courant inversé, aiguille inversée.', 'L’aimant que fait le courant s’est retourné aussi. <b>Garde ça en tête : c’est le secret des moteurs.</b>'],
         ['Elle montre toujours le nord', 'non', 'Pas ici.', 'L’aimant est tout près, et bien plus fort que la Terre.']] },
-      { scene: 'disj', pose: { m: 1, coupe: 1, court: 1 }, effet: { vois: [[113, 147, 26, 30]] }, titre: 'Dans le disjoncteur, un aimant coupait tout de suite. D’où venait-il ?', choix: [
+      { scene: 'disj', pose: { m: 1, coupe: 1, court: 1 }, effet: { vois: [[113, 147, 26, 30]] }, titre: 'Dans le disjoncteur, un aimant coupait tout de suite. D’où venait-il ?', regle: 'Un fil où passe le courant devient un aimant.', choix: [
         ['C’était un aimant ordinaire, collé là', 'non', 'Il tirerait tout le temps.', 'Regarde le fil enroulé.'],
         ['Du courant lui-même', 'ok', 'Le courant fait son propre aimant.', 'Plus il passe de courant, plus il tire fort. À des centaines d’ampères, il ouvre d’un coup.'],
         ['Du bouton Test', 'non', 'Non.', 'Lui est sur le différentiel. Regarde le fil enroulé.']] }]
@@ -290,15 +290,15 @@ Object.assign(LECONS, {
       ['Le courant s’inverse au bon moment', 'ok', 'C’est ça.', 'Ce qui l’attirait se met à le repousser.']] },
     ecrans: [
       { scene: 'moteur', pose: { ang: 0 }, titre: 'Au milieu, un aimant qui peut tourner. Il s’aligne, et s’arrête. Comment le faire tourner sans fin ?', texte: 'N et S : les deux bouts d’un aimant. Différents, ils s’attirent. Pareils, ils se repoussent.', choix: [
-        ['Avec plus de courant', '', 'Il resterait collé, encore plus fort.', 'Il faut changer autre chose.'],
+        ['Avec plus de courant', 'non', '', 'Avec plus de courant, il resterait collé, encore plus fort. Reste à trouver le bon moment.'],
         ['En inversant le courant', 'ok', 'Bien vu.', 'Reste à trouver le bon moment.'],
-        ['En le poussant à la main', '', 'C’est toi qui ferais tout le travail.', 'Ce ne serait plus un moteur. Il faut changer autre chose.'],
+        ['En le poussant à la main', 'non', '', 'Poussé à la main, ce ne serait plus un moteur : c’est toi qui ferais tout le travail.'],
         ['Je ne sais pas', '', 'Souviens-toi de la boussole.', 'Quand on inverse le courant, l’aimant se retourne.']], bouton: 'Essayer' },
       { scene: 'moteur', pose: {}, titre: 'Inverse au bon moment.', texte: 'Appuie quand il arrive en face. Fais trois tours.', jeu: 'tourner' },
       { scene: 'cuisine2', pose: {}, titre: 'Trouve les moteurs de la cuisine.', texte: 'Cinq moteurs sont cachés.', jeu: 'chercherMoteurs' },
-      { scene: 'ventilo', pose: {}, apres: { hors: 1 }, effet: { geste: ['prise', 58, 210] }, titre: 'Un foulard bloque le ventilateur. Il ronronne, mais ne tourne plus. Que fais-tu ?', choix: [
-        ['Je tire sur le foulard', 'danger', 'Dangereux : il repart d’un coup.', 'Avec tes doigts dedans.'],
-        ['J’attends qu’il se débloque', 'danger', 'Dangereux : il chauffe très vite.', 'Un moteur bloqué peut prendre feu.'],
+      { scene: 'ventilo', pose: {}, apres: { hors: 1 }, effet: { geste: ['prise', 58, 210] }, titre: 'Un foulard bloque le ventilateur. Il ronronne, mais ne tourne plus. Que fais-tu ?', regle: 'Un moteur bloqué chauffe très vite, et il repart dès qu’on le libère.', choix: [
+        ['Je tire sur le foulard', 'danger', 'Danger : il repart d’un coup.', 'Avec tes doigts dedans.'],
+        ['J’attends qu’il se débloque', 'danger', 'Danger : il chauffe très vite.', 'Un moteur bloqué peut prendre feu.'],
         ['Je le débranche, puis je retire le foulard', 'ok', 'Débranché d’abord, foulard ensuite.', 'Bloqué, un moteur prend encore plus de courant, et tout part en chaleur. <b>À l’usine, on ne débloque jamais une machine soi-même : on arrête et on prévient.</b>']] }]
   },
   dynamo: {
@@ -311,21 +311,21 @@ Object.assign(LECONS, {
       ['Il va et il vient', 'ok', 'C’est ça.', '100 changements de sens par seconde : le courant alternatif.']] },
     ecrans: [
       { scene: 'dynamo', pose: { ang: .4 }, titre: 'Pas de pile, pas de prise. Tu fais tourner l’aimant. Que se passe-t-il ?', choix: [
-        ['Rien', '', 'Regarde bien.', 'Tourne l’aimant, et surveille l’ampoule.'],
+        ['Rien', 'non', '', 'Tourne l’aimant, et surveille l’ampoule.'],
         ['Ça fait du courant', 'ok', 'Bien vu.', 'Tourne l’aimant, et regarde de quelle façon il circule.'],
-        ['L’aimant s’use', '', 'Non.', 'Tourne-le, et surveille l’ampoule.'],
+        ['L’aimant s’use', 'non', '', 'Et l’aimant ne s’use pas. Tourne-le, et surveille l’ampoule.'],
         ['Je ne sais pas', '', 'Essaie.', 'Tourne l’aimant, et surveille l’ampoule.']], bouton: 'Tourner' },
       { scene: 'dynamo', pose: { ang: 0 }, titre: 'Fais tourner l’aimant avec le doigt.', texte: 'En rond, comme une manivelle.', jeu: 'mouliner' },
-      { scene: 'dynamo', pose: { ang: .4, p: .5, l: .6 }, apres: { ang: 3.5, p: -.5, l: .6 }, suite: 'Alors, pourquoi ça brille ?', titre: 'Comment les billes bougeaient-elles ?', choix: [
+      { scene: 'dynamo', pose: { ang: .4, p: .5, l: .6 }, apres: { ang: 3.5, p: -.5, l: .6 }, suite: 'Alors, pourquoi ça brille ?', titre: 'Comment les billes bougeaient-elles ?', regle: 'À chaque demi-tour de l’aimant, la poussée sur les billes s’inverse.', choix: [
         ['Toujours dans le même sens', 'non', 'Non.', 'Souviens-toi de l’aiguille : à droite, puis à gauche.'],
         ['Elles allaient et venaient', 'ok', 'Un coup à droite, un coup à gauche.', 'L’aimant présente un côté, puis l’autre. Le courant avance, puis recule.'],
         ['Elles ne bougeaient pas', 'non', 'Si.', 'Souviens-toi de l’aiguille : à droite, puis à gauche.']] },
-      { scene: 'scie', pose: {}, effet: { mot: [180, 38, 'Aller et retour : ça scie'] }, suite: 'Ça a un nom ?', titre: 'Elles reculent autant qu’elles avancent. Pourquoi l’ampoule brille-t-elle quand même ?', choix: [
+      { scene: 'scie', pose: {}, effet: { mot: [180, 38, 'Aller et retour : ça scie'] }, suite: 'Ça a un nom ?', titre: 'Elles reculent autant qu’elles avancent. Pourquoi l’ampoule brille-t-elle quand même ?', regle: 'Le courant chauffe le fil quand il avance, et aussi quand il recule.', choix: [
         ['Elle garde un peu de lumière en réserve', 'non', 'Ce n’est pas la raison.', 'Regarde la scie : à quel moment coupe-t-elle ?'],
         ['Le va-et-vient suffit, comme une scie', 'ok', 'À l’aller comme au retour, ça travaille.', 'Dans les deux sens, ça frotte dans le fil, et ça chauffe. Le chemin doit rester complet, mais les billes n’ont pas besoin d’en faire le tour.'],
         ['Seul l’aller compte', 'non', 'Le retour travaille aussi.', 'Regarde la scie : à quel moment coupe-t-elle ?']] },
       { scene: 'dynamo', pose: { ang: .4, p: .5, l: 1 }, titre: 'C’est le courant alternatif.', texte: 'Celui de tes prises : il change de sens <b>100 fois par seconde</b>. Dans « La maison », on l’avait simplifié. Presque toutes les centrales font comme toi, en géant : leur aimant tourne dans un <b>alternateur</b>.', bouton: 'Et une pile ?' },
-      { scene: 'piles', pose: { p: [1, 1, 0, 0] }, effet: { vois: [[97, 268, 64, 15]] }, titre: 'Et dans une lampe de poche à piles ?', choix: [
+      { scene: 'piles', pose: { p: [1, 1, 0, 0] }, effet: { vois: [[97, 268, 64, 15]] }, titre: 'Et dans une lampe de poche à piles ?', regle: 'Une pile a un + et un −, et ils ne changent jamais de place.', choix: [
         ['Il va et vient aussi', 'non', 'Non.', 'Une pile a un + et un −. Elle pousse toujours du même côté.'],
         ['Il va toujours dans le même sens', 'ok', 'Toujours du même côté.', 'C’est le <b>courant continu</b>. Ton téléphone n’accepte que celui-là. Mais alors, comment le charger sur une prise ?']] }]
   },
@@ -339,17 +339,17 @@ Object.assign(LECONS, {
       ['Il garde du courant en réserve', 'non', 'Non.', 'C’est la batterie qui garde l’énergie.']] },
     ecrans: [
       { scene: 'bloc', pose: {}, apres: { sens: 1 }, titre: 'La prise pousse dans un sens, puis dans l’autre. Le téléphone n’en veut qu’un. Que fait le petit bloc ?', choix: [
-        ['Il pousse plus fort que la prise', '', 'Au contraire : il pousse bien moins fort.', 'Et il fait autre chose. On l’ouvre, à l’écran seulement.'],
+        ['Il pousse plus fort que la prise', 'non', '', 'Et il pousse bien moins fort que la prise. On l’ouvre, à l’écran seulement.'],
         ['Il ne garde qu’un seul sens', 'ok', 'Bien vu.', 'On l’ouvre, à l’écran seulement.'],
-        ['Rien, il tient juste la prise', '', 'Il fait un vrai travail.', 'On l’ouvre, à l’écran seulement.'],
+        ['Rien, il tient juste la prise', 'non', '', 'Il fait un vrai travail. On l’ouvre, à l’écran seulement.'],
         ['Je ne sais pas', '', 'On l’ouvre.', 'À l’écran seulement.']], bouton: 'Regarder dedans' },
       { scene: 'pont', pose: {}, titre: 'Ces portes ne s’ouvrent que dans un sens.', texte: 'Pousse à droite, puis à gauche, comme la prise. À l’écran seulement : branché ainsi, le téléphone recevrait 230 volts.', jeu: 'portes' },
       { scene: 'pont', pose: { hd: 1, bg: 1, voie: 'retour' }, titre: 'De l’alternatif au continu.', texte: 'Va-et-vient : <b>alternatif</b>. Un seul sens : <b>continu</b>. Ces portes s’appellent des diodes. Le bloc fait aussi tomber la poussée, de 230 volts à quelques volts : <b>sans ça, le téléphone brûlerait.</b> Ce n’est pas sur le dessin.', bouton: 'M’entraîner' },
       { titre: 'Un seul sens, ou va-et-vient ?', texte: 'Glisse la carte, ou touche un bouton.', jeu: 'trierSens' },
-      { scene: 'bloc', pose: {}, apres: { hors: 1 }, effet: { geste: ['prise', 110, 52] }, titre: 'Un chargeur sans marque, très bon marché, chauffe beaucoup. Que fais-tu ?', choix: [
-        ['Je le garde : ils chauffent tous', 'danger', 'Dangereux : très chaud, ce n’est pas normal.', 'Tiède, oui.'],
+      { scene: 'bloc', pose: {}, apres: { hors: 1 }, effet: { geste: ['prise', 110, 52] }, titre: 'Un chargeur sans marque, très bon marché, chauffe beaucoup. Que fais-tu ?', regle: 'Un chargeur peut tiédir. S’il chauffe beaucoup, il peut prendre feu.', choix: [
+        ['Je le garde : ils chauffent tous', 'danger', 'Danger : très chaud, ce n’est pas normal.', 'Tiède, oui.'],
         ['Je le débranche et je ne m’en sers plus', 'ok', 'Débranché, pour de bon.', '<b>Brûlant, fondu ou qui sent le brûlé ? On coupe le disjoncteur général d’abord.</b> Entre la prise et ton téléphone, il n’y a que lui. Mal fait, il peut laisser passer 230 volts.'],
-        ['Je le glisse sous l’oreiller', 'danger', 'Dangereux : la chaleur ne sort plus.', 'Rien ne charge dans un lit, ni sous un oreiller.']] }]
+        ['Je le glisse sous l’oreiller', 'danger', 'Danger : la chaleur ne sort plus.', 'Rien ne charge dans un lit, ni sous un oreiller.']] }]
   },
   trottinette: {
     titre: 'Rentre avant la panne', objet: 'Un moteur, une batterie, une descente. À toi de jouer.',
@@ -361,22 +361,22 @@ Object.assign(LECONS, {
       ['Un frein qui chauffe, rien de plus', 'non', 'Il fait mieux que ça.', 'Il fabrique du courant : c’est une dynamo.']] },
     ecrans: [
       { scene: 'piste', pose: { x: 165, mode: -1 }, titre: 'Tu freines en descente, et la batterie remonte. Qui la recharge ?', choix: [
-        ['Le vent', '', 'Non, il te freine un peu, c’est tout.', 'Regarde du côté du moteur.'],
+        ['Le vent', 'non', '', 'Le vent te freine un peu, c’est tout. Sers-toi du moteur pour rentrer.'],
         ['Le moteur, devenu dynamo', 'ok', 'Bien vu.', 'Sers-t’en pour rentrer.'],
-        ['Les freins qui chauffent', '', 'Cette chaleur-là est perdue.', 'Regarde du côté du moteur.'],
+        ['Les freins qui chauffent', 'non', '', 'La chaleur des freins, elle, est perdue. Sers-toi du moteur pour rentrer.'],
         ['Je ne sais pas', '', 'Pense à la dynamo.', 'La roue tourne, et l’aimant du moteur avec elle.']], bouton: 'Rentrer à la maison' },
       { scene: 'piste', pose: { x: 6 }, titre: 'Rentre avant la panne.', texte: 'Deux montées, une grande descente, et une toute petite batterie.', jeu: 'rouler' },
       { scene: 'piste', pose: { x: 165, mode: -1 }, titre: 'Un moteur à l’envers, c’est une dynamo.', texte: 'Tu lui donnes du courant, il tourne. Tu le fais tourner, il donne du courant. L’énergie vient de la pente : c’est celle que tu as dépensée pour monter. On n’en récupère qu’<b>une partie</b>.', bouton: 'Je vérifie' },
-      { scene: 'bloc', pose: {}, apres: { sens: 1 }, suite: 'Et si elle est abîmée ?', titre: 'Au fait, charger une batterie, c’est quoi ?', choix: [
+      { scene: 'bloc', pose: {}, apres: { sens: 1 }, suite: 'Et si elle est abîmée ?', titre: 'Au fait, charger une batterie, c’est quoi ?', regle: 'Le courant traverse et ressort. Ce qui reste dans la batterie, c’est l’énergie.', choix: [
         ['La remplir de courant, comme un seau', 'non', 'Le courant ne s’y arrête pas.', 'Tu l’as compté : il en ressort autant qu’il en entre.'],
         ['Pousser à l’envers, pour y ranger de l’énergie', 'ok', 'On pousse à l’envers, et on range.', 'Le courant traverse et ressort. L’énergie, elle, reste rangée dedans. <b>Une pile ordinaire, elle, ne se recharge jamais : elle peut couler ou éclater.</b>'],
         ['Y ajouter des billes neuves', 'non', 'Non.', 'Il en ressort autant qu’il en entre.']] },
-      { scene: 'piste', pose: { x: 221 }, apres: { x: 221, seule: 1 }, effet: { mot: [180, 40, 'Seule, dehors, loin de tout'] }, suite: 'Et en bon état, je la charge où ?', titre: 'Après une chute, la batterie de ta trottinette est gonflée. Que fais-tu ?', choix: [
-        ['Je la recharge, pour voir', 'danger', 'Dangereux : elle peut s’enflammer d’un coup.', 'Abîmée, elle brûle fort, et ce feu est très dur à éteindre.'],
-        ['Je la perce pour la dégonfler', 'danger', 'Très dangereux : elle prendrait feu dans tes mains.', 'On ne perce jamais une batterie.'],
+      { scene: 'piste', pose: { x: 221 }, apres: { x: 221, seule: 1 }, effet: { mot: [180, 40, 'Seule, dehors, loin de tout'] }, suite: 'Et en bon état, je la charge où ?', titre: 'Après une chute, la batterie de ta trottinette est gonflée. Que fais-tu ?', regle: 'Une batterie abîmée peut s’enflammer d’un coup, même longtemps après.', choix: [
+        ['Je la recharge, pour voir', 'danger', 'Danger : elle peut s’enflammer d’un coup.', 'Abîmée, elle brûle fort, et ce feu est très dur à éteindre.'],
+        ['Je la perce pour la dégonfler', 'danger', 'Danger : elle prendrait feu dans tes mains.', 'On ne perce jamais une batterie.'],
         ['Je ne m’en sers plus, et j’éloigne toute la trottinette', 'ok', 'Loin de toi, loin de ce qui brûle.', 'Plus jamais dessus, et sans rien démonter ni secouer. Dehors si possible, puis un réparateur. <b>Elle chauffe, siffle ou fume ? On n’y touche plus, on s’éloigne, tout le monde sort, 18 ou 112.</b>']] },
-      { scene: 'recharge', pose: {}, apres: { charge: 1 }, effet: { mot: [220, 40, 'Sous tes yeux'] }, titre: 'Et même en bon état, où la charges-tu ?', choix: [
-        ['Dans le couloir, pendant la nuit', 'danger', 'Dangereux : la sortie serait bloquée.', 'Et si elle prend feu la nuit, personne ne le voit.'],
+      { scene: 'recharge', pose: {}, apres: { charge: 1 }, effet: { mot: [220, 40, 'Sous tes yeux'] }, titre: 'Et même en bon état, où la charges-tu ?', regle: 'Un feu de batterie va très vite : il faut le voir aussitôt, et pouvoir sortir.', choix: [
+        ['Dans le couloir, pendant la nuit', 'danger', 'Danger : la sortie serait bloquée.', 'Et la nuit, personne ne voit le feu.'],
         ['Là où je peux la surveiller, loin de la sortie', 'ok', 'Sous tes yeux, et loin de la porte.', 'Avec son chargeur d’origine, et sans rien dessus. On débranche quand c’est fini.']] }]
   }
 });

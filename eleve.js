@@ -178,7 +178,7 @@ const seTrompe = id => Object.values(etat.soirs).some(s => s.eleve?.[0] === id) 
 function apprendsLui() {
   const id = ideeDuSoir(); if (etat.soirs[jour()]?.eleve) return finSoir('eleve'); if (!id) return accueil('soir'); // minuit est passé, et rien à expliquer aujourd'hui
   const [idee, ...reponses] = IDEES[id], h = hasard(numeroDuJour()); let essais = 0;
-  const choix = reponses.map(([t, dit, danger], k) => danger ? [t, 'danger', 'Dangereux.', dit] : k ? [t, 'non', 'Filou est encore perdu.', 'Il te pose une question.', dit] : [t, 'ok', 'Filou a compris.', 'Il te l’explique à son tour.', dit]).map(c => [h(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const choix = reponses.map(([t, dit, danger], k) => danger ? [t, 'danger', 'Danger.', dit] : k ? [t, 'non', 'Filou est encore perdu.', 'Il te pose une question.', dit] : [t, 'ok', 'Filou a compris.', 'Il te l’explique à son tour.', dit]).map(c => [h(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const note = (ok, c) => { essais++; const b = $('.consigne h2'), dit = c[4] ?? 'Croire ça, c’est dangereux ? Alors, explique-moi bien !'; b.textContent = nb(`« ${dit} »`); b.classList.remove('dite'); void b.offsetWidth; b.classList.add('dite'); annoncer(`Filou : ${dit}`); $('#texte').textContent = nb(ok ? 'C’est ça !' : 'Il réfléchit. Que lui réponds-tu ?'); };
   jouer('eleve', true, { grave: LECONS[id].grave, ecrans: [{ titre: `« ${idee} »`, texte: `${seTrompe(id)} Que lui réponds-tu ?`, choix, fixe: 1, note, suite: 'Voir mon étoile' }], fini: () => { const avant = releve(); etat.feu = 1; soir().eleve = [id, essais]; garder(); finSoir('eleve', false, avant); } });
   app.classList.add('eleve'); if (FILOU.boite.dataset.humeur === 'calme') FILOU.vers('pense');

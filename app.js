@@ -68,7 +68,7 @@ const lueur = () => { const l = $('.lueur'); if (l) { l.classList.remove('va'); 
 const ico = (d, cl = '') => `<svg class="${cl}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I = { croix: 'M6 6l12 12M18 6L6 18', coche: 'M5 12.5l4.5 4.5L19 7', alerte: 'M12 4L2.5 20h19ZM12 10v4M12 17v.1', son: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9q2.5 3 0 6M18.5 6.5q4.5 5.5 0 11', muet: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM16 9.5l5 5M21 9.5l-5 5', eclair: 'M13 3L5 13.5h6L10 21l8-10.5h-6Z' };
 const icone = (n, cl) => ico(`<path d="${I[n]}"/>`, cl);
-const ICO = { juste: 'coche', ok: 'coche', non: 'croix', danger: 'alerte' };
+const ICO = { juste: 'coche', ok: 'coche', non: 'croix', danger: 'alerte', montre: 'alerte' };
 const boutonSon = () => `<button class="rond" id="son" aria-pressed="${etat.son}" aria-label="Sons">${icone(etat.son ? 'son' : 'muet')}</button>`;
 app.addEventListener('click', e => {
   const b = e.target.closest('#son'); if (!b) return;
@@ -129,24 +129,37 @@ const parie = id => etat.pari?.id === id ? pariSur(id)?.choix[etat.pari.k]?.[0] 
 /* ---------- Leçon ---------- */
 function jouer(id, refaite = false, libre = null) {   // libre : { ecrans, fini, pas } pour les jeux du soir et le test de départ ; pas : [où, sur combien, nom]
   const l = libre ?? LECONS[id], derniere = qDe(id) < 0 ? null : surChemin().at(-1);
-  const rappel = !refaite && derniere && LECONS[derniere].rappel ? [{ grave: LECONS[derniere].rappel.grave, scene: QUARTIERS[qDe(derniere)].scene, pose: { fait: etat.faites }, titre: LECONS[derniere].rappel.q, choix: LECONS[derniere].rappel.choix }] : [];
-  const ecrans = [...rappel, ...l.ecrans];
+  // Une question ratée juste avant la fin revient au début de la leçon suivante, à la place du souvenir.
+  const due = !refaite && derniere && LECONS[derniere].ecrans[etat.journal.filter(x => x.id === derniere && !x.refaite).at(-1)?.ratee];
+  const rappel = due?.regle ? [{ ...due, grave: due.grave || LECONS[derniere].grave, revoir: 1, suite: null }] : !refaite && derniere && LECONS[derniere].rappel ? [{ grave: LECONS[derniere].rappel.grave, scene: QUARTIERS[qDe(derniere)].scene, pose: { fait: etat.faites }, titre: LECONS[derniere].rappel.q, regle: LECONS[derniere].rappel.regle ?? LECONS[derniere].sais, choix: LECONS[derniere].rappel.choix }] : [];
+  const ecrans = [...rappel, ...l.ecrans], enCours = !refaite && etat.reprise?.id === id ? etat.reprise : null;
+  // Une question ratée revient une fois, à la fin. On la note aussitôt : elle attend encore si l'app se ferme.
+  // Si rien ne la sépare de son retour, elle attend la leçon suivante. L'écran qui ferme une leçon (parfois un conseil qui sauve une vie) reste le dernier.
+  const ratees = [], fermeture = l.ecrans.at(-1).choix ? 0 : 1;
+  let plusTard = enCours?.tard ?? null;
+  const revoir = k => {
+    const ou = ecrans.length - fermeture; if (ou === k + 1) { plusTard = refaite || qDe(id) < 0 ? null : k - rappel.length; return; }
+    ratees.push(k); ecrans.splice(ou, 0, { ...ecrans[k], revoir: 1, suite: null }); $('.circuit')?.insertAdjacentHTML('beforeend', '<li></li>');
+  };
+  (enCours?.ratees ?? []).filter(k => ecrans[k]?.regle).forEach(revoir);
   let donneesFin = null;
-  let i = !refaite && etat.reprise?.id === id ? Math.min(etat.reprise.i, ecrans.length - 1) : 0, erreurs = 0, debut = Date.now(), courante = null, minuteurs = [];
-  const avant = !refaite && etat.reprise?.id === id ? etat.reprise.s ?? 0 : 0;
+  let i = enCours ? Math.min(enCours.i, ecrans.length - 1) : 0, erreurs = 0, debut = Date.now(), courante = null, minuteurs = [];
+  const avant = enCours?.s ?? 0;
   const secondes = () => avant + Math.round((Date.now() - debut) / 1000);
+  const noter = () => { if (!refaite) { etat.reprise = { id, i, s: secondes(), ...(ratees.length ? { ratees } : {}), ...(plusTard === null ? {} : { tard: plusTard }) }; garder(); } };
+  const bouton = voulu => !ecrans[i + 1]?.revoir ? voulu ?? (ecrans[i + 1] ? 'Continuer' : 'Finir la leçon') : ecrans[i].revoir ? 'Continuer' : ratees.length > 1 ? 'Revoir mes erreurs' : 'Revoir mon erreur';
   FILOU.casque(['usine', 'tour'].includes(QUARTIERS[qDe(id)]?.scene));
   app.className = 'ecran';
   app.innerHTML = `<div class="lueur"></div><header class="barre"><button class="rond" id="quitter" aria-label="Quitter la leçon">${icone('croix')}</button><ol class="circuit" aria-hidden="true">${(libre ? Array(libre.pas?.[1] ?? 0).fill() : ecrans).map(() => '<li></li>').join('')}</ol><span class="lu" id="ou"></span>${boutonSon()}</header>
 <section class="consigne"></section><div class="scene" data-q="${qDe(id)}"></div><main class="panneau"></main><section class="pied" aria-live="polite"></section>`;
   const scene = $('.scene'), consigne = $('.consigne'), panneau = $('.panneau'), pied = $('.pied');
-  $('#quitter').onclick = () => { minuteurs.forEach(clearTimeout); if (!refaite) { etat.reprise = { id, i, s: secondes() }; garder(); } accueil(); };
+  $('#quitter').onclick = () => { minuteurs.forEach(clearTimeout); noter(); accueil(); };
 
-  // Retour : genre '' | juste | non | danger. action = [libellé, fonction].
-  function dire(genre = '', verdict = '', texte = '', action = null, focus = false) {
+  // Retour : genre '' | juste | non | danger (un choix de la personne) | montre (un danger que le jeu fait voir, ou qu'on a demandé de trouver). action = [libellé, fonction]. regle : ce qu'il faut avoir lu avant de réessayer.
+  function dire(genre = '', verdict = '', texte = '', action = null, focus = false, regle = '') {
     FILOU.reagir(genre, verdict);
     pied.className = `pied ${genre}`; void pied.offsetWidth;
-    pied.innerHTML = nb((verdict ? `<h3 class="verdict">${ICO[genre] ? icone(ICO[genre], 'ic') : ''}${verdict}</h3><p>${texte}</p>` : '') + (action ? `<button class="btn" id="suite">${action[0]}</button>` : ''));
+    pied.innerHTML = nb((verdict ? `<h3 class="verdict">${ICO[genre] ? icone(ICO[genre], 'ic') : ''}${verdict}</h3><p>${texte}</p>` : '') + (regle ? `<p class="retenir"><small>${genre === 'danger' ? 'À retenir' : 'La règle'}</small>${regle}</p>` : '') + (action ? `<button class="btn" id="suite">${action[0]}</button>` : ''));
     if (verdict) pied.classList.add('monte');
     if (action) { const ne = performance.now(); $('#suite').onclick = () => performance.now() - ne > 300 && action[1](); if (focus) $('#suite').focus({ preventScroll: true }); }
   }
@@ -154,41 +167,48 @@ function jouer(id, refaite = false, libre = null) {   // libre : { ecrans, fini,
 
   function montrer() {
     const e = ecrans[i];
-    minuteurs.forEach(clearTimeout); minuteurs = []; app.classList.remove('reussi'); $('.effet', scene)?.remove();
-    if (!refaite) { etat.reprise = { id, i, s: secondes() }; garder(); }
+    minuteurs.forEach(clearTimeout); minuteurs = []; app.classList.remove('reussi', 'rate'); $('.effet', scene)?.remove();
+    noter();
     document.querySelectorAll('.circuit li').forEach((li, k) => { const ici = libre?.pas ? libre.pas[0] : i; li.className = k < ici ? 'fait' : k === ici ? 'ici' : ''; });
     $('#ou').textContent = libre?.pas ? `Test de départ, ${libre.pas[2]}` : `Écran ${i + 1} sur ${ecrans.length}`;
     scene.style.display = e.scene ? '' : 'none';
-    if (!e.scene) scene.replaceChildren(); else if (courante !== e.scene) scene.replaceChildren(cadre(e.scene, e.pose)); else { scene.querySelectorAll('.pt').forEach(b => b.remove()); poser(e.pose); }
+    if (!e.scene) scene.replaceChildren(); else if (courante !== e.scene || e.revoir) scene.replaceChildren(cadre(e.scene, e.pose)); else { scene.querySelectorAll('.pt').forEach(b => b.remove()); poser(e.pose); }
     courante = e.scene ?? null;
     app.classList.toggle('avec-choix', !!(e.choix || e.etapes || !e.scene));
-    consigne.innerHTML = nb(`<h2>${e.titre}</h2>${e.texte ? `<p id="texte">${e.texte}</p>` : ''}`); FILOU.sujet(l.grave || !!e.grave || !!e.choix?.some(c => c[1] === 'danger')); FILOU.placer(consigne);
+    consigne.innerHTML = nb(`<h2>${e.revoir ? '<span class="revoir">On revoit ton erreur</span> ' : ''}${e.titre}</h2>${e.texte ? `<p id="texte">${e.texte}</p>` : ''}`); FILOU.sujet(l.grave || !!e.grave || !!e.choix?.some(c => c[1] === 'danger')); FILOU.placer(consigne);
     panneau.innerHTML = nb(`${e.etapes ? `<ol class="etapes${e.calme ? ' calmes' : ''}">${e.etapes.map(t => `<li>${t}</li>`).join('')}</ol><p>${e.apres}</p>` : ''}${e.choix || !e.scene && e.jeu ? '<div id="corps"></div>' : ''}`);
     scene.onclick = scene.onpointermove = scene.onpointerdown = scene.onpointerup = scene.onpointercancel = null; scene.style.touchAction = panneau.style.display = ''; panneau.scrollTop = 0; viser($('h2', consigne)); dire();
-    if (e.choix) question(e); else if (e.jeu) manip(e); else dire('', '', '', [e.bouton, suivant]);
+    if (e.choix) question(e); else if (e.jeu) manip(e); else dire('', '', '', [bouton(e.bouton), suivant]);
   }
   const poser = pose => SCENES[courante].poser($('.cadre > svg', scene), pose);
 
   function question(e) {
-    const pari = !!e.bouton, zone = $('#corps', panneau);
+    const pari = !!e.bouton, grave = l.grave || e.grave || e.choix.some(c => c[1] === 'danger'), zone = $('#corps', panneau), bonne = e.choix.find(c => c[1] === 'ok');
     contacts(zone, e.choix, e.fixe).forEach(b => {
       b.onclick = () => {
-        const [, g, verdict, texte] = e.choix[b.dataset.k];
-        const genre = g === 'ok' ? 'juste' : g;
-        b.classList.add(genre || 'choisie');
-        if (ICO[genre]) b.insertAdjacentHTML('beforeend', icone(ICO[genre], 'ic'));
+        const [, g, verdict, texte] = e.choix[b.dataset.k], faux = g === 'non' || g === 'danger'; // '' : « Je ne sais pas », qui n'est pas une erreur
+        const genre = g === 'ok' ? 'juste' : g, marquer = (x, cl, ic) => { x.classList.add(cl); x.insertAdjacentHTML('beforeend', icone(ic, 'ic')); };
+        $('.ici', zone)?.classList.remove('ici'); b.classList.add('ici'); if (genre) marquer(b, genre, ICO[genre]);
         b.disabled = true;
         son(g === 'ok' ? 'contact' : g === 'danger' ? 'danger' : g === 'non' ? 'faux' : 'clic');
         if (g === 'danger') vibrer([60, 40, 120]); else if (g === 'ok') vibrer(18);
-        if (g === 'non' || g === 'danger') { b.classList.add('secoue'); if (!pari) erreurs++; }
-        const fini = pari || g === 'ok'; e.note?.(g === 'ok', e.choix[b.dataset.k]);
-        if (fini) zone.querySelectorAll('.rep').forEach(x => { x.disabled = true; });
+        if (faux) { b.classList.add('secoue'); if (!pari && !e.revoir) { erreurs++; if (e.regle && !ratees.includes(i)) { revoir(i); noter(); } } }
+        const montree = faux && !pari && e.regle && e.choix.length === 2; // il ne resterait qu'une réponse : on la montre, et la question reviendra
+        const fini = pari || g === 'ok' || montree, bloque = !fini && e.regle; e.note?.(g === 'ok', e.choix[b.dataset.k]);
+        const libres = [...zone.querySelectorAll('.rep:not([disabled])')];
+        if (fini || bloque) libres.forEach(x => { x.disabled = true; });
+        app.classList.toggle('rate', g !== 'ok' && !!(fini || bloque)); // petit écran : seules restent la réponse choisie et la bonne, si on la montre
+        if ((pari || montree) && g !== 'ok') marquer($(`[data-k="${e.choix.indexOf(bonne)}"]`, zone), 'bonne', ICO.juste);
         if (g === 'ok') { // le contact se ferme, le courant fait le tour, et le dessin montre la suite
           app.classList.toggle('reussi', !pari);
           const z = zone.getBoundingClientRect(), r = b.getBoundingClientRect(); zone.style.setProperty('--haut', `${r.top + r.height / 2 - z.top + 22}px`); zone.classList.add('passe');
         }
         if (fini && (e.apres || e.effet)) minuteurs.push(setTimeout(() => { if (e.apres) poser(e.apres); if (e.effet) montrerEffet($('.cadre > svg', scene), e.effet); }, REDUIT ? 0 : 320));
-        dire(genre, verdict, texte + (fini ? '' : ' <b>Essaie une autre réponse.</b>'), fini ? [e.bouton ?? e.suite ?? (i === ecrans.length - 1 ? 'Finir la leçon' : 'Continuer'), suivant] : null, fini);
+        // On lit pourquoi, puis la règle, et seulement après on réessaie. L'erreur reste marquée.
+        const reessayer = () => { son('clic'); dire(); app.classList.remove('rate'); libres.forEach(x => { x.disabled = false; }); libres[0].focus({ preventScroll: true }); libres[0].scrollIntoView({ block: 'nearest' }); };
+        const reponse = verdict ? '' : `<b>La réponse : ${bonne[0][0].toLowerCase()}${bonne[0].slice(1)}.</b> `; // hors du rouge : elle n'est pas fausse, elle
+        const apres = !(fini || bloque) ? ' <b>Essaie une autre réponse.</b>' : fini && !pari && !e.revoir && plusTard === i - rappel.length ? ' <b>On la reverra la prochaine fois.</b>' : '';
+        dire(genre, verdict || (grave ? 'Non.' : 'Pari perdu.'), reponse + texte + apres, montree ? ['J’ai compris', suivant] : fini ? [bouton(e.bouton ?? e.suite), suivant] : bloque ? ['J’ai compris, je réessaie', reessayer] : null, !!(fini || bloque), bloque || montree ? e.regle : '');
         // Petit écran : après une erreur, la prochaine réponse possible reste visible au-dessus du message.
         const reste = [...zone.querySelectorAll('.rep:not([disabled])')], suite = reste.find(x => b.compareDocumentPosition(x) & 4) ?? reste[0];
         setTimeout(() => { b.scrollIntoView({ block: 'nearest' }); suite?.scrollIntoView({ block: 'nearest' }); }, 60);
@@ -206,7 +226,7 @@ function jouer(id, refaite = false, libre = null) {   // libre : { ecrans, fini,
       titrer: (t, s) => { $('h2', consigne).textContent = nb(t); $('#texte').textContent = nb(s); annoncer(t); },
       texte: t => { $('#texte').textContent = nb(t); },
       plusTard: (f, ms) => { minuteurs.push(setTimeout(f, ms)); },
-      fini: (g, v, t, bouton = i === ecrans.length - 1 ? 'Finir la leçon' : 'Continuer', donnees = null) => { donneesFin = donnees; dire(g, v, t, [bouton, suivant], true); },
+      fini: (g, v, t, mot, donnees = null) => { donneesFin = donnees; dire(g, v, t, [bouton(mot), suivant], true); },
       refocaliser: k => $(`.pt[data-id="${k}"]`, scene)?.focus({ preventScroll: true }),
       corps2: h => { panneau.innerHTML = nb(h); },
       // Suivre le doigt (ou la souris) en coordonnées du dessin ; au doigt, un peu au-dessus pour ne pas cacher la vue.
@@ -250,7 +270,7 @@ function jouer(id, refaite = false, libre = null) {   // libre : { ecrans, fini,
   function finir() {
     if (libre) return libre.fini(donneesFin);
     const nouvelle = !etat.faites.includes(id), avant = releve();
-    etat.feu = 1; etat.journal.push({ id, s: secondes(), erreurs, fin: Date.now(), ...(nouvelle ? {} : { refaite: true }) });
+    etat.feu = 1; etat.journal.push({ id, s: secondes(), erreurs, fin: Date.now(), ...(nouvelle ? {} : { refaite: true }), ...(plusTard === null ? {} : { ratee: plusTard }) });
     if (nouvelle) etat.faites.push(id);
     if (!refaite) etat.reprise = null;
     const mise = !refaite && parie(id) && (pariSur(id).choix[etat.pari.k][1] === 'ok' ? 'Pari gagné.' : 'Pari perdu, leçon gagnée.'); if (etat.pari?.id === id) etat.pari = null;

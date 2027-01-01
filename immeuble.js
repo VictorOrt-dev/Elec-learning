@@ -147,7 +147,7 @@ JEUX.tenir = c => {
     if (etape === 1) return pause('non', 'Tu relâches, il s’arrête.', 'Il faudrait tenir le bouton toute la journée.', ['Ajouter un fil', () => { etape = 2; c.titrer('Ajoute un fil pour qu’il continue.', 'À l’écran seulement. Touche un des trois ronds jaunes, puis « Marche ».'); maj(); ronds(); }]);
     if (etape === 2) {
       if (w === 'A') return pause('juste', 'Il continue !', 'Le relais tire cette lame. Et par cette lame, le courant continue de nourrir le relais. Plus besoin de ton doigt.', ['Et pour l’arrêter ?', () => { etape = 3; c.titrer('Il roule sans toi.', 'Appuie sur « Arrêt ».'); maj(); ronds(); }]);
-      return w === 'B' ? seul() : c.dire('non', 'Il s’arrête encore.', w ? 'Ce fil contourne le mauvais bouton. Essaie un autre rond.' : 'Touche un des trois ronds jaunes pour ajouter un fil.');
+      return w === 'B' ? seul() : c.dire(w ? 'non' : '', 'Il s’arrête encore.', w ? 'Ce fil contourne le mauvais bouton. Essaie un autre rond.' : 'Touche un des trois ronds jaunes pour ajouter un fil.');
     }
     if (etape === 4) c.dire('', 'Il roule.', 'Maintenant, la panne de courant.');
   });
@@ -215,7 +215,7 @@ JEUX.reglerPortail = c => {
   const phrase = () => `Je me ferme si 20 secondes ont passé${lien ? ` ${lien.toUpperCase()} si le rayon ${passe ? 'est libre' : 'est coupé'}` : ''}.`;
   const rate = e => { // toute règle fausse finit sur la voiture (tests/immeuble.mjs, partie 6)
     son('danger'); vibrer([60, 40, 120]); c.poser({ ...e, choc: 1 }); depart = 1;
-    c.dire('non', 'Boum.', !lien ? 'Les 20 secondes étaient passées. Mais la voiture était encore là, et personne ne le lui a dit.' : lien === 'et' ? 'Il attendait que quelque chose coupe le rayon pour se fermer. La voiture l’a coupé. C’est l’inverse qu’il faut.' : passe ? 'Avec OU, une seule raison suffit. Les 20 secondes étaient passées : il s’est fermé, sans écouter le rayon.' : 'Avec OU, une seule raison suffit. La voiture coupait le rayon : il s’est fermé sur elle.', [lien ? 'Changer la règle' : 'Compléter la règle', ecrire], true);
+    c.dire(lien ? 'non' : '', 'Boum.', !lien ? 'Les 20 secondes étaient passées. Mais la voiture était encore là, et personne ne le lui a dit.' : lien === 'et' ? 'Il attendait que quelque chose coupe le rayon pour se fermer. La voiture l’a coupé. C’est l’inverse qu’il faut.' : passe ? 'Avec OU, une seule raison suffit. Les 20 secondes étaient passées : il s’est fermé, sans écouter le rayon.' : 'Avec OU, une seule raison suffit. La voiture coupait le rayon : il s’est fermé sur elle.', [lien ? 'Changer la règle' : 'Compléter la règle', ecrire], true);
   };
   const lancer = () => {
     son('clic'); c.panneau.style.display = 'none'; c.dire(); let k = depart, e = departPortail(); c.titrer(PASSAGES[k], phrase());
@@ -265,7 +265,7 @@ JEUX.desservir = c => {
       const [l, dit] = arriver(f, lieu); pris = false; lieu = l; c.poser({ e, lieu }); c.texte(`${pl(n, 'étage')} parcouru${n > 1 ? 's' : ''}.`); son(dit.length ? 'juste' : 'faux');
       if (Object.values(lieu).some(x => x !== 'sorti')) return c.dire('', dit.length ? dit.join(' ') : 'Personne ici.', dit.length ? '' : 'Un trajet pour rien.');
       pris = true; // tout le monde est arrivé : le dessin ne répond plus
-      if (n > MIEUX && ++essais < 3) { c.panneau.style.display = 'none'; return c.dire('non', `Tout le monde est arrivé, en ${n} étages.`, essais > 1 ? 'On peut le faire en 10. Essaie 1, 3, 5, puis redescends en passant par le 4.' : 'On peut le faire en 10. Un conseil : monte d’abord, et prends au passage ceux qui montent.', ['Recommencer', partir], true); }
+      if (n > MIEUX && ++essais < 3) { c.panneau.style.display = 'none'; return c.dire('', `Tout le monde est arrivé, en ${n} étages.`, essais > 1 ? 'On peut le faire en 10. Essaie 1, 3, 5, puis redescends en passant par le 4.' : 'On peut le faire en 10. Un conseil : monte d’abord, et prends au passage ceux qui montent.', ['Recommencer', partir], true); }
       c.corps2(''); lueur(); c.fini('juste', n === MIEUX ? '10 étages : on ne peut pas faire mieux.' : `Tout le monde est arrivé, en ${n} étages.`, `Dans l’ordre des appels, il en aurait fallu ${DANS_LORDRE}. ${n === MIEUX ? '' : 'Le mieux, c’est 10. '}Léa a appelé la première, et pourtant, ce n’est pas elle qu’on va chercher d’abord.`);
     }, REDUIT ? 80 : d * 240 + 160);
   };
@@ -315,20 +315,20 @@ Object.assign(LECONS, {
       ['Il pousse un petit interrupteur', 'ok', 'C’est ça.', 'C’est un capteur : il dit à la machine ce qu’elle ne peut pas voir.']] },
     ecrans: [
       { scene: 'volet', pose: { v: 100 }, titre: 'Le volet descend, et s’arrête pile en bas. Comment sait-il qu’il est arrivé ?', choix: [
-        ['Il voit le rebord de la fenêtre', '', 'Il ne voit rien du tout.', 'Essaie de faire son travail, tu vas comprendre.'],
+        ['Il voit le rebord de la fenêtre', 'non', '', 'Il ne voit rien du tout. Essaie de faire son travail, tu vas comprendre.'],
         ['Quelque chose le prévient', 'ok', 'Bien vu.', 'Reste à trouver quoi. Essaie d’abord de faire son travail.'],
-        ['Le moteur n’a plus de force', '', 'Au contraire, il en a encore.', 'Essaie de faire son travail, tu vas voir.'],
+        ['Le moteur n’a plus de force', 'non', '', 'Le moteur a encore de la force. Essaie de faire son travail, tu vas voir.'],
         ['Je ne sais pas', '', 'On va le voir.', 'Essaie d’abord de faire son travail.']], bouton: 'Prendre les commandes' },
       { scene: 'volet', pose: {}, titre: 'Descends le volet, et arrête-le pile en bas.', texte: 'Appuie sur « Descendre », puis sur « Stop » au bon moment.', jeu: 'derouler' },
       { scene: 'volet', pose: { v: 100, caps: ['haut', 'bas'], appuie: 'bas' }, titre: 'C’est un capteur.', texte: 'Un petit interrupteur, mais c’est la machine qui appuie dessus. Dans un vrai volet, il est souvent caché en haut, avec le moteur. <b>Une machine ne sait que ce que ses capteurs lui disent.</b>', bouton: 'Et chez moi ?' },
       { scene: 'cuisine2', pose: {}, titre: 'Trouve les capteurs de la cuisine.', texte: 'Quatre capteurs sont cachés.', jeu: 'chercherCapteurs' },
-      { scene: 'volet', pose: { v: 52, chaise: 1, caps: ['haut', 'bas'] }, apres: { v: 57, chaise: 1, chaud: .4, caps: ['haut', 'bas'] }, effet: { vois: [[306, 247, 26]] }, suite: 'Et s’il gèle ?', titre: 'Le volet descend sur une chaise de jardin. Son capteur du bas va-t-il l’arrêter ?', choix: [
+      { scene: 'volet', pose: { v: 52, chaise: 1, caps: ['haut', 'bas'] }, apres: { v: 57, chaise: 1, chaud: .4, caps: ['haut', 'bas'] }, effet: { vois: [[306, 247, 26]] }, suite: 'Et s’il gèle ?', titre: 'Le volet descend sur une chaise de jardin. Son capteur du bas va-t-il l’arrêter ?', regle: 'Un capteur ne dit qu’une chose : celle pour laquelle on l’a posé.', choix: [
         ['Oui, il sentira la chaise', 'non', 'Pas celui-là.', 'Il ne connaît qu’une chose : le bas.'],
         ['Non, il n’est pas encore en bas', 'ok', 'Lui ne connaît que le bas.', 'Certains volets ont un autre capteur, qui sent qu’ils forcent. Pas tous. <b>On ne laisse jamais rien ni personne dessous.</b>'],
         ['Oui, s’il est neuf', 'non', 'Neuf ou vieux, c’est pareil.', 'Celui du bas ne connaît qu’une chose : le bas.']] },
-      { scene: 'volet', pose: { v: 70, chaud: .5, caps: ['haut', 'bas'] }, apres: { v: 70, caps: ['haut', 'bas'] }, effet: { mot: [150, 120, 'Moteur au repos'] }, titre: 'Il a gelé cette nuit. Le moteur ronronne, mais le volet ne bouge pas. Que fais-tu ?', choix: [
-        ['J’insiste, il finira par céder', 'danger', 'Mauvaise idée.', 'Un moteur bloqué chauffe très vite. Et les lattes peuvent casser.'],
-        ['Je tire sur les lattes', 'danger', 'Dangereux : il peut tomber sur tes doigts.', 'S’il se libère, c’est d’un coup.'],
+      { scene: 'volet', pose: { v: 70, chaud: .5, caps: ['haut', 'bas'] }, apres: { v: 70, caps: ['haut', 'bas'] }, effet: { mot: [150, 120, 'Moteur au repos'] }, titre: 'Il a gelé cette nuit. Le moteur ronronne, mais le volet ne bouge pas. Que fais-tu ?', regle: 'Un moteur bloqué chauffe, et tout peut se libérer d’un coup.', choix: [
+        ['J’insiste, il finira par céder', 'danger', 'Danger : un moteur bloqué chauffe très vite.', 'Et les lattes peuvent casser.'],
+        ['Je tire sur les lattes', 'danger', 'Danger : il peut tomber sur tes doigts.', 'S’il se libère, c’est d’un coup.'],
         ['Je lâche le bouton, et j’attends le dégel', 'ok', 'On lâche, et le moteur refroidit.', 'S’il est programmé, je coupe la programmation. Toujours bloqué ensuite ? On n’ouvre pas le coffre : on appelle un professionnel.']] }]
   },
   garage: {
@@ -341,20 +341,20 @@ Object.assign(LECONS, {
       ['Un petit courant y commande un gros', 'ok', 'C’est ça.', 'Un aimant tire une lame, et la lame rétablit le chemin du gros courant.']] },
     ecrans: [
       { scene: 'garage', pose: { onde: 1 }, apres: { onde: 1, v: 92 }, titre: 'Une pile de 3 volts ouvre une porte de 100 kilos. Comment ?', choix: [
-        ['La pile est très puissante', '', 'Elle ne ferait même pas chauffer un grille-pain.', 'Quelqu’un d’autre fait le travail.'],
+        ['La pile est très puissante', 'non', '', 'Une pile ne ferait même pas chauffer un grille-pain. Quelqu’un d’autre fait le travail.'],
         ['Elle donne juste un ordre', 'ok', 'Bien vu.', 'Un message part par radio. Mais un ordre, ce n’est pas de la force. Qui prend le relais ?'],
-        ['La porte ne pèse presque rien', '', 'Si, elle est lourde.', 'Quelqu’un d’autre fait le travail.'],
+        ['La porte ne pèse presque rien', 'non', '', 'La porte est bien lourde. Quelqu’un d’autre fait le travail.'],
         ['Je ne sais pas', '', 'On va le construire.', 'Avec une pile, un aimant et une lame.']], bouton: 'Voir comment' },
       { scene: 'relais', pose: { p: 0 }, titre: 'Fais tourner le gros moteur, avec le petit bouton.', texte: 'Au garage, le message radio fait ce geste. À l’écran seulement.', jeu: 'relayer' },
-      { scene: 'relais', pose: { p: 1, on: 1 }, effet: { vois: [[161, 158, 22, 50]] }, suite: 'Ça a un nom ?', titre: 'Combien de fils vont du petit circuit au gros ?', choix: [
+      { scene: 'relais', pose: { p: 1, on: 1 }, effet: { vois: [[161, 158, 22, 50]] }, suite: 'Ça a un nom ?', titre: 'Combien de fils vont du petit circuit au gros ?', regle: 'Le petit circuit commande le gros sans le toucher.', choix: [
         ['Deux', 'non', 'Suis-les du doigt.', 'Chaque circuit fait son propre tour, et aucun fil ne passe de l’un à l’autre.'],
         ['Un seul', 'non', 'Même pas.', 'Suis-les du doigt : chaque circuit fait son propre tour.'],
         ['Aucun', 'ok', 'Zéro fil : juste un aimant.', 'Seul l’aimant fait le lien. Mais dans un vrai boîtier, les 230 volts sont tout près, et parfois des deux côtés : <b>on ne l’ouvre pas.</b>']] },
       { scene: 'relais', pose: { p: 1, on: 1 }, titre: 'C’est un relais.', texte: 'Un petit courant fait un aimant, l’aimant tire une lame, la lame rétablit le chemin du gros courant. Au garage, le petit courant vient d’un boîtier branché au mur, pas de ta télécommande. Le <b>clac</b> avant que la porte bouge, c’est souvent lui.', bouton: 'Jusqu’où ça va ?' },
       { scene: 'relais', pose: { p: 1, on: 1, dit: 1 }, titre: 'Et avec quelque chose de plus gros ?', texte: 'Le circuit de ton bouton ne change pas : environ 0,1 ampère.', jeu: 'plusGros' },
-      { scene: 'garage', pose: {}, effet: { loin: [[140, 92, 96, 22]], geste: ['appel', 306, 58, 'Réparateur'] }, titre: 'Panne de courant, garage coincé. Au-dessus de la porte, un gros ressort. Que fais-tu ?', choix: [
-        ['Sans courant, je peux démonter le ressort', 'danger', 'Très dangereux : ce ressort peut tuer.', 'C’est lui qui porte la porte : le moteur ne fait que la pousser. Il reste tendu à bloc, courant ou pas.'],
-        ['Je glisse mes doigts entre les panneaux', 'danger', 'Dangereux : ça se referme comme une pince.', 'Les panneaux se rapprochent dès que la porte bouge.'],
+      { scene: 'garage', pose: {}, effet: { loin: [[140, 92, 96, 22]], geste: ['appel', 306, 58, 'Réparateur'] }, titre: 'Panne de courant, garage coincé. Au-dessus de la porte, un gros ressort. Que fais-tu ?', regle: 'Un ressort tendu reste dangereux, même sans courant.', choix: [
+        ['Sans courant, je peux démonter le ressort', 'danger', 'Danger : ce ressort peut tuer.', 'C’est lui qui porte la porte : le moteur ne fait que la pousser. Il reste tendu à bloc, courant ou pas.'],
+        ['Je glisse mes doigts entre les panneaux', 'danger', 'Danger : ça se referme comme une pince.', 'Les panneaux se rapprochent dès que la porte bouge.'],
         ['J’attends le courant, ou le réparateur', 'ok', 'On attend, et on garde ses doigts.', 'Beaucoup de portes ont une poignée de secours : on lit la notice avant, et on ne la tire jamais porte ouverte : elle peut tomber. <b>Couper le courant ne rend pas tout sans danger.</b>']] }]
   },
   escalator: {
@@ -362,51 +362,51 @@ Object.assign(LECONS, {
     accroche: 'Le matin, on donne l’ordre une seule seconde. L’escalier roule toute la journée. Qui s’en souvient ?',
     sais: 'Un relais peut se tenir tout seul. C’est la mémoire de la machine.',
     soir: 'Le courant saute dans un magasin, puis revient. La lumière se rallume, mais l’escalier roulant reste arrêté. Pourquoi est-ce voulu ?',
-    rappel: { q: 'Tu te souviens ? Le courant est coupé, puis revient. Que fait l’escalier roulant ?', choix: [
-      ['Il repart tout seul', 'danger', 'Non, et heureusement.', 'Quelqu’un est peut-être assis dessus, ou en train de le réparer.'],
+    rappel: { q: 'Tu te souviens ? Le courant est coupé, puis revient. Que fait l’escalier roulant ?', regle: 'Sans courant, son relais se relâche : l’escalier oublie l’ordre du matin.', choix: [
+      ['Il repart tout seul', 'danger', 'Danger : quelqu’un est peut-être encore dessus.', 'Assis sur une marche, ou en train de le réparer.'],
       ['Il attend qu’on le relance', 'ok', 'C’est ça.', 'Sans courant, le relais a tout oublié. C’est voulu.']] },
     ecrans: [
       { scene: 'escalator', pose: {}, titre: 'Le matin, quelqu’un donne l’ordre une seule seconde. L’escalier roule toute la journée. Qui s’en souvient ?', choix: [
-        ['Personne : lancé, il ne s’arrête plus', '', 'Sans courant, il s’arrêterait tout de suite.', 'Essaie de le faire rouler.'],
-        ['Quelqu’un tient le bouton', '', 'Toute la journée ? Non.', 'Essaie, tu vas voir.'],
+        ['Personne : lancé, il ne s’arrête plus', 'non', '', 'Lancé ou pas, sans courant, il s’arrêterait tout de suite. Essaie de le faire rouler.'],
+        ['Quelqu’un tient le bouton', 'non', '', 'Personne ne tiendrait un bouton toute la journée. Essaie, tu vas voir.'],
         ['La machine elle-même', 'ok', 'Bien vu.', 'Reste à comprendre comment.'],
         ['Je ne sais pas', '', 'On va le construire.', 'Tu connais déjà la pièce qu’il faut.']], bouton: 'Le faire rouler' },
       { scene: 'memoire', pose: {}, titre: 'Fais rouler l’escalier.', texte: 'Quand le relais est nourri, son aimant tire la grosse lame, et l’escalier roule.', jeu: 'tenir' },
       { scene: 'memoire', pose: { w: 'A', on: 1 }, titre: 'Le relais se tient tout seul.', texte: 'Il ferme la lame qui le nourrit : tant qu’il a du courant, il s’en souvient. C’est une <b>mémoire</b>, faite d’un aimant et d’un fil. Certains escaliers dorment, et se réveillent quand tu approches : l’ordre du matin tient toujours.', bouton: 'Il y a un problème !' },
       { grave: 1, scene: 'escalator', pose: { tombe: 1 }, titre: 'Quelqu’un tombe sur l’escalier. Arrête-le !', texte: 'Touche le bon endroit.', jeu: 'urgence' },
-      { scene: 'escalator', pose: { marche: 0, tombe: 1 }, effet: { mot: [96, 56, 'Toujours arrêté'] }, suite: 'Et si un lacet se coince ?', titre: 'Tu relâches le bouton rouge. Que doit faire l’escalier ?', choix: [
-        ['Repartir', 'danger', 'Surtout pas.', 'La personne est encore par terre.'],
+      { scene: 'escalator', pose: { marche: 0, tombe: 1 }, effet: { mot: [96, 56, 'Toujours arrêté'] }, suite: 'Et si un lacet se coince ?', titre: 'Tu relâches le bouton rouge. Que doit faire l’escalier ?', regle: 'Une machine ne sait pas si la personne s’est relevée.', choix: [
+        ['Repartir', 'danger', 'Danger : la personne est encore par terre.', 'Et lui, il ne la voit pas.'],
         ['Rester arrêté', 'ok', 'Arrêté, jusqu’au tour de clé.', 'Il a oublié l’ordre du matin. Quelqu’un du bâtiment vérifie, puis le relance avec une clé. Un blessé ? 15 ou 112. <b>Relâcher un arrêt ne doit jamais relancer une machine.</b>'],
-        ['Repartir doucement', 'danger', 'Même doucement, non.', 'La personne est encore par terre.']] },
-      { scene: 'escalator', pose: {}, apres: { marche: 0 }, effet: { geste: ['arret', 84, 66] }, titre: 'Ton lacet est pris dans l’escalier roulant. Que fais-tu ?', choix: [
-        ['Je me baisse et je tire dessus', 'danger', 'Dangereux : tes doigts seraient les prochains.', 'Ils seraient tout près de ce qui a attrapé le lacet.'],
+        ['Repartir doucement', 'danger', 'Danger : même doucement, il l’entraînerait.', 'La personne est encore par terre.']] },
+      { scene: 'escalator', pose: {}, apres: { marche: 0 }, effet: { geste: ['arret', 84, 66] }, titre: 'Ton lacet est pris dans l’escalier roulant. Que fais-tu ?', regle: 'On ne met jamais la main près d’une machine qui tourne : on la fait arrêter.', choix: [
+        ['Je me baisse et je tire dessus', 'danger', 'Danger : tes doigts seraient les prochains.', 'Ils seraient tout près de ce qui a attrapé le lacet.'],
         ['Je crie pour qu’on appuie sur le bouton rouge', 'ok', 'Quelqu’un appuie, et tout s’arrête.', 'Ou j’appuie moi-même, s’il est à ma portée. Et je retire mon pied de la chaussure si je peux. Pour l’éviter : lacets noués, pieds loin des bords.'],
-        ['J’attends d’arriver au bout', 'danger', 'Surtout pas.', 'C’est au bout, là où les marches rentrent, que ça tire le plus.']] }]
+        ['J’attends d’arriver au bout', 'danger', 'Danger : c’est au bout que ça tire le plus.', 'Là où les marches rentrent.']] }]
   },
   portail: {
     titre: 'Écris la règle du portail', objet: 'Avec « si », « et », « ou », évite l’accident.',
     accroche: 'Le portail se referme. Un enfant arrive en courant, et le portail se rouvre. Qu’a-t-il vu ?',
     sais: 'Une machine suit une règle : si… et si…, alors.',
     soir: 'Quelle est la règle de la porte du supermarché ? Essaie de la dire avec « si… alors ».',
-    rappel: { q: 'Tu te souviens ? « Si les portes sont fermées ET si un étage est demandé. » Que veut dire ce ET ?', choix: [
+    rappel: { q: 'Tu te souviens ? « Si les portes sont fermées ET si un étage est demandé. » Que veut dire ce ET ?', regle: 'Avec ET, une seule raison ne suffit pas.', choix: [
       ['Une des deux raisons suffit', 'non', 'Non, ça, c’est OU.', 'Avec ET, il faut les deux.'],
       ['Il faut les deux raisons', 'ok', 'C’est ça.', 'S’il en manque une, la machine ne bouge pas.']] },
     ecrans: [
       { scene: 'portail', pose: { g: .4, qui: 'enfant', y: 166, coupe: 1, pari: 1 }, titre: 'Vu du dessus : le portail se refermait, un enfant arrive, et il se rouvre. Qu’a-t-il vu ?', choix: [
-        ['Un visage, avec une caméra', '', 'Rien d’aussi compliqué.', 'Regarde la ligne rouge, entre les deux boîtiers.'],
+        ['Un visage, avec une caméra', 'non', '', 'Rien d’aussi compliqué qu’une caméra. Regarde la ligne rouge, entre les deux boîtiers.'],
         ['Un rayon coupé', 'ok', 'Bien vu.', 'Un boîtier envoie une lumière invisible, l’autre la reçoit. C’est un capteur.'],
-        ['Le poids de l’enfant', '', 'Il n’y a rien dans le sol.', 'Regarde la ligne rouge, entre les deux boîtiers.'],
+        ['Le poids de l’enfant', 'non', '', 'Il n’y a rien dans le sol. Regarde la ligne rouge, entre les deux boîtiers.'],
         ['Je ne sais pas', '', 'Regarde la ligne rouge.', 'C’est une lumière, invisible en vrai.']], bouton: 'Voir sa règle' },
       { scene: 'portail', pose: {}, titre: 'Voici sa règle. Est-elle bonne ?', texte: '« Je me ferme si 20 secondes ont passé. » Vu du dessus, en accéléré.', jeu: 'reglerPortail' },
       { scene: 'portail', pose: { g: 1, s: 30 }, titre: 'Si… et si…, alors.', texte: 'C’est comme ça que pense une machine. <b>ET</b> : il faut toutes les raisons. <b>OU</b> : une seule suffit. Elle relit sa règle sans arrêt, et ne fait rien de plus.', bouton: 'M’entraîner' },
       { titre: 'ET, ou bien OU ?', texte: 'Quel mot manque ? Glisse la carte, ou touche un bouton.', jeu: 'etOu' },
-      { scene: 'portail', pose: { boue: 1, s: 24 }, apres: { boue: 1, s: 40 }, effet: { mot: [180, 40, 'Il reste ouvert'] }, suite: 'Et si je suis en retard ?', titre: 'De la boue couvre un des boîtiers : le rayon n’arrive plus. Que doit faire le portail ?', choix: [
-        ['Se fermer quand même', 'danger', 'Dangereux : c’est peut-être un enfant.', 'De la boue ou quelqu’un, pour lui c’est pareil : le rayon est coupé.'],
+      { scene: 'portail', pose: { boue: 1, s: 24 }, apres: { boue: 1, s: 40 }, effet: { mot: [180, 40, 'Il reste ouvert'] }, suite: 'Et si je suis en retard ?', titre: 'De la boue couvre un des boîtiers : le rayon n’arrive plus. Que doit faire le portail ?', regle: 'Dans le doute, une bonne machine choisit le moins dangereux.', choix: [
+        ['Se fermer quand même', 'danger', 'Danger : c’est peut-être un enfant.', 'De la boue ou quelqu’un, pour lui c’est pareil : le rayon est coupé.'],
         ['Rester ouvert', 'ok', 'Dans le doute, il reste ouvert.', 'Il choisit le moins dangereux. Comme l’ascenseur : un trou dans le chemin, et il ne part pas. <b>Une bonne machine tombe en panne du bon côté.</b>'],
-        ['Se fermer très lentement', 'danger', 'Même lentement, il est très lourd.', 'Et il ne sait pas si quelqu’un est là.']] },
-      { scene: 'portail', pose: { g: .5, s: 23 }, apres: { g: 0, s: 0 }, effet: { mot: [180, 40, 'Rouvert'] }, titre: 'Il se referme, et tu es en retard. Tu passes ?', choix: [
-        ['Oui, le rayon me verra', 'danger', 'Dangereux : il ne voit qu’une ligne.', 'Un peu trop haut, trop bas ou trop tard, et il te rate.'],
-        ['Oui, en le retenant avec la main', 'danger', 'Dangereux : tu ne le retiendras pas.', 'Il peut peser plusieurs centaines de kilos.'],
+        ['Se fermer très lentement', 'danger', 'Danger : même lentement, il est très lourd.', 'Et il ne sait pas si quelqu’un est là.']] },
+      { scene: 'portail', pose: { g: .5, s: 23 }, apres: { g: 0, s: 0 }, effet: { mot: [180, 40, 'Rouvert'] }, titre: 'Il se referme, et tu es en retard. Tu passes ?', regle: 'Le rayon ne voit qu’une ligne, et le portail est bien plus fort que toi.', choix: [
+        ['Oui, le rayon me verra', 'danger', 'Danger : il ne voit qu’une ligne.', 'Un peu trop haut, trop bas ou trop tard, et il te rate.'],
+        ['Oui, en le retenant avec la main', 'danger', 'Danger : tu ne le retiendras pas.', 'Il peut peser plusieurs centaines de kilos.'],
         ['Non, j’attends et je le rouvre', 'ok', 'Quelques secondes perdues, et c’est tout.', 'Et on ne laisse jamais des enfants jouer avec. Un portail qui ne se rouvre plus devant quelqu’un ? On ne s’en sert plus, et on le fait réparer.']] }]
   },
   cabine: {
@@ -419,20 +419,20 @@ Object.assign(LECONS, {
       ['Un moteur plus puissant', 'non', 'Non.', 'Le plus souvent, c’est une condition qui manque.']] },
     ecrans: [
       { scene: 'cabine', pose: { e: 2, lieu: { sam: 'dans', nour: 'sorti' } }, apres: { e: 5, d: 3, lieu: { sam: 'dans', nour: 'sorti' } }, titre: 'Tu attends au 4e. L’ascenseur arrive, passe devant toi, et continue. Pourquoi ?', choix: [
-        ['Il est en panne', '', 'Il marche très bien.', 'Prends sa place, tu vas comprendre.'],
+        ['Il est en panne', 'non', '', 'Il marche très bien. Prends sa place, tu vas comprendre.'],
         ['Il finit d’abord ce qu’il a commencé', 'ok', 'Bien vu.', 'Prends sa place, tu vas voir que c’est malin.'],
-        ['Il ne t’a pas vu', '', 'Il sait que tu as appelé.', 'Prends sa place, tu vas comprendre.'],
+        ['Il ne t’a pas vu', 'non', '', 'Il sait que tu as appelé. Prends sa place, tu vas comprendre.'],
         ['Je ne sais pas', '', 'Prends sa place.', 'Tu vas comprendre.']], bouton: 'Prendre sa place' },
       { scene: 'cabine', pose: {}, titre: 'Emmène tout le monde.', texte: 'Trois personnes attendent. Fais le moins d’étages possible.', jeu: 'desservir' },
       { scene: 'cabine', pose: { e: 5, lieu: { sam: 'sorti', nour: 'sorti' } }, titre: 'Il finit son sens, puis il revient.', texte: 'Il prend au passage ceux qui vont dans le même sens que lui. <b>Il te passe devant ? Il va dans l’autre sens, ou il est plein.</b> Dans un petit immeuble, il fait souvent plus simple.', bouton: 'Et les deux flèches ?' },
-      { scene: 'cabine', pose: { e: 0, lieu: { sam: 'sorti', nour: 'sorti' } }, apres: { e: 4, d: 4, lieu: { sam: 'sorti', nour: 'sorti' } }, suite: 'Et s’il refuse de partir ?', titre: 'Tu es au 4e, tu veux descendre. L’ascenseur est tout en bas. Sur quoi appuies-tu ?', choix: [
+      { scene: 'cabine', pose: { e: 0, lieu: { sam: 'sorti', nour: 'sorti' } }, apres: { e: 4, d: 4, lieu: { sam: 'sorti', nour: 'sorti' } }, suite: 'Et s’il refuse de partir ?', titre: 'Tu es au 4e, tu veux descendre. L’ascenseur est tout en bas. Sur quoi appuies-tu ?', regle: 'On ne dit pas à l’ascenseur où aller : on lui dit où on va, nous.', choix: [
         ['La flèche du haut, pour qu’il monte', 'non', 'Il va te croire en route vers le haut.', 'Ne lui dis pas où aller : dis-lui où <b>tu</b> vas.'],
         ['La flèche du bas', 'ok', 'Il monte te chercher, pour descendre.', 'Tu ne lui dis pas où aller : tu lui dis où <b>tu</b> vas. Il se débrouille pour venir.'],
         ['Les deux, ça ira plus vite', 'non', 'Pas pour toi.', 'Il peut s’arrêter plus tôt, mais dans le mauvais sens. Et tout le monde attend.']] },
       { scene: 'depart', pose: { no: '3' }, titre: 'Il ne part pas. Qui dit non ?', texte: 'Compare avec sa règle.', jeu: 'conditions' },
-      { scene: 'depart', pose: { no: '4', ouvre: 84, n: 0 }, apres: { no: '4', n: 0 }, effet: { loin: [[180, 166, 92, 92]], geste: ['marches', 54, 150] }, titre: 'À l’hôtel, au 4e étage, l’alarme incendie sonne. Par où sors-tu ?', choix: [
-        ['Par l’ascenseur, c’est plus rapide', 'danger', 'Très dangereux : il peut se bloquer.', 'Entre deux étages, dans la fumée.'],
+      { scene: 'depart', pose: { no: '4', ouvre: 84, n: 0 }, apres: { no: '4', n: 0 }, effet: { loin: [[180, 166, 92, 92]], geste: ['marches', 54, 150] }, titre: 'À l’hôtel, au 4e étage, l’alarme incendie sonne. Par où sors-tu ?', regle: 'Pendant un incendie, un ascenseur peut devenir un piège, et la fumée va très vite.', choix: [
+        ['Par l’ascenseur, c’est plus rapide', 'danger', 'Danger : il peut se bloquer.', 'Entre deux étages, dans la fumée.'],
         ['Par l’escalier', 'ok', 'À pied, et la porte fermée derrière toi.', '<b>De la fumée dans l’escalier, même un peu ? On n’y va pas :</b> on rentre, on ferme, on bouche le bas de la porte avec un linge mouillé, on se montre à la fenêtre, 18 ou 112.'],
-        ['J’attends de voir des flammes', 'danger', 'Très dangereux : la fumée arrive avant.', 'Et c’est elle qui tue le plus, pas les flammes.']] }]
+        ['J’attends de voir des flammes', 'danger', 'Danger : la fumée arrive avant.', 'Et c’est elle qui tue le plus, pas les flammes.']] }]
   }
 });

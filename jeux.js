@@ -51,8 +51,8 @@ const JEUX = {
     const vus = new Set();
     const T = {
       fil: ['', 'Il ne se passe rien.', 'Il ne touche qu’un fil. Le courant n’a aucun tour à faire par lui.'],
-      poteau: ['danger', 'Le courant passe par lui.', 'Le fil, l’oiseau, le poteau en métal, le sol : le chemin est complet. Il ne survivrait pas.'],
-      deux: ['danger', 'Le courant passe par lui.', 'D’un fil à l’autre, le chemin est complet. C’est ce qui arrive à de grands oiseaux, comme les cigognes.']
+      poteau: ['montre', 'Le courant passe par lui.', 'Le fil, l’oiseau, le poteau en métal, le sol : le chemin est complet. Il ne survivrait pas.'],
+      deux: ['montre', 'Le courant passe par lui.', 'D’un fil à l’autre, le chemin est complet. C’est ce qui arrive à de grands oiseaux, comme les cigognes.']
     };
     c.points([['fil', 96, 100, 'Sur un seul fil'], ['poteau', 238, 92, 'Un fil et le poteau'], ['deux', 152, 128, 'Deux fils à la fois']], (id, b) => {
       vus.add(id); b.classList.add('vu'); c.poser({ ou: id }); son('clic');
@@ -72,7 +72,7 @@ const JEUX = {
       i.setAttribute('aria-valuetext', v < 40 ? 'Loin de la ligne' : 'De plus en plus près de la ligne');
       if (v < 68) return;
       n.remove(); son('danger'); vibrer([60, 40, 120]);
-      c.fini('danger', 'Il n’a même pas touché le fil.', 'Assez près, le courant saute dans l’air. Il passe par la canne, par lui, puis par le sol. On ne lève jamais rien de long sous une ligne, ni à côté.');
+      c.fini('montre', 'Il n’a même pas touché le fil.', 'Assez près, le courant saute dans l’air. Il passe par la canne, par lui, puis par le sol : il peut en mourir. On ne lève jamais rien de long sous une ligne, ni à côté.');
     });
   },
 
@@ -83,7 +83,7 @@ const JEUX = {
     c.points(spots(), (id, b) => {
       if (id === 'appel') {
         appels++; son('clic');
-        if (porte === 'mal') { c.poser({ porte, appel: 1 }); return c.dire('non', 'Rien ne bouge.', appels > 1 ? 'Une valise bloque quelque chose, là-haut.' : 'Ton appel est parti, mais le chemin qui autorise le départ est coupé. Chaque porte a son voyant vert : lequel est éteint ?'); }
+        if (porte === 'mal') { c.poser({ porte, appel: 1 }); return c.dire('', 'Rien ne bouge.', appels > 1 ? 'Une valise bloque quelque chose, là-haut.' : 'Ton appel est parti, mais le chemin qui autorise le départ est coupé. Chaque porte a son voyant vert : lequel est éteint ?'); }
         c.points([]); c.poser({ porte, appel: 1, marche: 1, etage: 0 }); son('moteur');
         return c.plusTard(() => { son('juste'); c.fini('juste', 'La cabine descend.', 'Une seule porte mal fermée, deux étages plus haut, arrêtait tout.'); }, 2500);
       }
@@ -103,14 +103,14 @@ const JEUX = {
     c.points([['pieds', 168, 244, 'Les pieds au sol'], ['mur', 230, 84, 'Le mur'], ['radiateur', 234, 212, 'Le radiateur'], ['robinet', 294, 122, 'Le robinet']], (id, b) => {
       vus.add(id); b.classList.add('vu'); c.poser({ ici: id }); son('danger');
       c.texte(`Trouve les quatre sorties : ${vus.size} sur 4.`);
-      vus.size === 4 ? c.fini('danger', T[id][0], T[id][1] + ' <b>Quatre sorties, et il n’a touché qu’un seul fil.</b>') : c.dire('danger', ...T[id]);
+      vus.size === 4 ? c.fini('montre', T[id][0], T[id][1] + ' <b>Quatre sorties, et il n’a touché qu’un seul fil.</b>') : c.dire('montre', ...T[id]);
     });
   },
 
   // Une carte mal triée revient à la fin.
   trier(c) {
     paquet(c, { cartes: TRI.map(([texte, oui, pourquoi, dessin]) => ({ texte, oui, pourquoi, dessin })), non: 'Pas touche', oui: 'Normal',
-      verdict: (bon, k) => bon ? ['juste', 'Bien trié.'] : k.oui ? ['non', 'Tu peux l’utiliser.'] : ['danger', 'Dangereux.'],
+      verdict: (bon, k) => bon ? ['juste', 'Bien trié.'] : k.oui ? ['', 'C’est normal : tu peux l’utiliser.'] : ['danger', 'Danger.'],
       fin: (g, v, t) => c.fini('juste', 'Tout est trié.', t + ' <b>On utilise ce qui est en bon état. On ne touche jamais un fil abîmé ni l’intérieur d’un appareil.</b>') });
   },
 
@@ -119,7 +119,7 @@ const JEUX = {
     c.points(BX.map((x, i) => [i, x, SAG[i] + 26, `Ampoule ${i + 1}`]), id => {
       if (otees.length && !otees.includes(id)) return c.dire('', 'Toujours éteinte.', 'Remets d’abord celle que tu as retirée.');
       otees = otees.length ? [] : [id]; etape++; c.poser({ otees }); son(otees.length ? 'coupe' : 'allume');
-      if (otees.length) c.dire('non', 'Toutes éteintes.', 'Un seul trou, et le courant ne fait plus le tour. Remets-la.');
+      if (otees.length) c.dire('', 'Toutes éteintes.', 'Un seul trou, et le courant ne fait plus le tour. Remets-la.');
       else { lueur(); c.points([]); c.fini('juste', 'Tout revient.', 'Les ampoules sont à la suite, sur un seul chemin.'); }
     }, { nu: true, quoi: 'une ampoule' });
   },
@@ -143,7 +143,7 @@ const JEUX = {
         return c.dire('', branchee ? 'Rebranchée.' : 'Débranchée.', branchee ? 'Toujours éteinte : l’ampoule grillée est encore là.' : grillee < 0 ? 'Rebranche pour essayer.' : 'Tu peux toucher aux ampoules.');
       }
       if (branchee) { son('danger'); vibrer([60, 40, 120]); return c.dire('danger', 'Débranche d’abord.', 'Éteinte ne veut pas dire sans danger : la prise l’alimente toujours.'); }
-      if (id !== 3) { son('faux'); return c.dire('non', 'Celle-ci est bonne.', 'Son petit fil est entier. Cherche celui qui est rompu.'); }
+      if (id !== 3) { son('faux'); return c.dire('', 'Celle-ci est bonne.', 'Son petit fil est entier. Cherche celui qui est rompu.'); }
       grillee = -1; son('juste'); maj(); c.dire('juste', 'Ampoule changée.', 'Rebranche la guirlande pour vérifier.');
     }, { nu: true, sauf: ['prise'], quoi: 'une ampoule ou la prise' });
   }

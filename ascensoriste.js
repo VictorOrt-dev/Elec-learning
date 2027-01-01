@@ -90,7 +90,7 @@ JEUX.freiner = c => {
       const x = pasTreuil(e, dt); c.poser({ ...e, serre: !e.courant && f === 'B', choc: x === 'choc' }); if (!x) return; stop();
       if (x === 'arrive') return pret('Avec du courant, tout va bien. Coupe-le pendant qu’elle monte.');
       vus.add(f); const bon = x === 'tient'; if (bon) son('juste'); else { son('danger'); vibrer([60, 40, 120]); }
-      const t = bon ? ['juste', 'Elle s’arrête net.', 'Sans courant, plus rien n’ouvre le frein. Le ressort le serre, tout seul.'] : ['non', 'Elle s’échappe vers le haut !', 'Le contrepoids l’emporte. Et sans courant, plus rien ne serre ce frein.'];
+      const t = bon ? ['juste', 'Elle s’arrête net.', 'Sans courant, plus rien n’ouvre le frein. Le ressort le serre, tout seul.'] : ['montre', 'Elle s’échappe vers le haut !', 'Le contrepoids l’emporte. Et sans courant, plus rien ne serre ce frein.'];
       if (vus.size < 2) return c.dire(...t, [bon ? 'Et avec l’autre frein ?' : 'Essayer l’autre frein', () => { son('clic'); f = bon ? 'A' : 'B'; pret(); }], true);
       lueur(); son('fete'); c.fini('juste', 'Le frein B, sans hésiter.', bon ? 'Sans courant, le ressort le serre, tout seul. Une panne de courant ne peut plus lui faire lâcher la cabine.' : 'Avec le A, une simple coupure, et la cabine s’échappe. Avec le B, le ressort serre dès que le courant manque.');
     });
@@ -270,25 +270,25 @@ Object.assign(LECONS, {
     accroche: 'Huit personnes montent dans l’ascenseur, et le moteur force à peine. Qui l’aide ?',
     sais: 'Un contrepoids descend quand la cabine monte. Le moteur ne tire que la différence.',
     soir: 'Un ascenseur vide, sans moteur et sans frein : il monte, ou il descend ?',
-    rappel: { q: 'Tu te souviens ? Les câbles tiennent, mais le moteur et le frein lâchent. Où va la cabine vide ?', choix: [
+    rappel: { q: 'Tu te souviens ? Les câbles tiennent, mais le moteur et le frein lâchent. Où va la cabine vide ?', regle: 'Le plus lourd descend, et l’autre monte.', choix: [
       ['Vers le bas', 'non', 'Non.', 'De l’autre côté du câble, le contrepoids est plus lourd qu’une cabine vide.'],
       ['Vers le haut', 'ok', 'C’est ça.', 'Le contrepoids est plus lourd : il descend, et elle monte.']] },
     ecrans: [
       { scene: 'gaine', pose: { n: 8, voile: 1 }, apres: { n: 8, c: 11, muet: 1 }, titre: '9 heures, avec Nadia, ascensoriste. Huit personnes montent, et le moteur force à peine. Qui l’aide ?', choix: [
-        ['Personne : c’est un énorme moteur', '', 'Non, il est même plutôt petit.', 'Regarde l’autre bout du câble.'],
+        ['Personne : c’est un énorme moteur', 'non', '', 'Le moteur est même plutôt petit. Reste à trouver le bon poids.'],
         ['Un poids, à l’autre bout du câble', 'ok', 'Bien vu.', 'Il descend quand la cabine monte, comme sur une balançoire. Reste à trouver le bon.'],
-        ['Des ressorts, sous la cabine', '', 'Non, il n’y a rien dessous qui la pousse.', 'Regarde l’autre bout du câble.'],
+        ['Des ressorts, sous la cabine', 'non', '', 'Sous la cabine, rien ne la pousse. Reste à trouver le bon poids.'],
         ['Je ne sais pas', '', 'Regarde l’autre bout du câble.', 'Un poids descend quand la cabine monte.']], bouton: 'Trouver le bon poids' },
       { scene: 'gaine', pose: { c: 0 }, titre: 'Choisis le contrepoids.', texte: 'Un bloc pèse 100 kilos. La cabine vide en pèse 8. Ce moteur ne tire que 3 blocs.', jeu: 'peser' },
       { scene: 'gaine', pose: { n: 4, c: 11, p: .5, e: 0 }, titre: 'C’est le contrepoids.', texte: 'Il pèse autant que la cabine, plus <b>environ la moitié</b> des passagers qu’elle peut porter. Le moteur ne tire que la différence. Certains petits ascenseurs n’en ont pas : de l’huile les pousse par-dessous.', bouton: 'Et sans frein ?' },
-      { scene: 'gaine', pose: { n: 0, c: 11, p: .5, muet: 1 }, apres: { n: 0, c: 11, p: 1, muet: 1 }, suite: 'Et si mes clés tombent dedans ?', titre: 'Les câbles tiennent, mais le moteur et le frein lâchent. Où va la cabine vide ?', choix: [
+      { scene: 'gaine', pose: { n: 0, c: 11, p: .5, muet: 1 }, apres: { n: 0, c: 11, p: 1, muet: 1 }, suite: 'Et si mes clés tombent dedans ?', titre: 'Les câbles tiennent, mais le moteur et le frein lâchent. Où va la cabine vide ?', regle: 'Le plus lourd descend, et l’autre monte.', choix: [
         ['Elle descend', 'non', 'Beaucoup le croient.', 'Compare : 8 blocs d’un côté, 11 de l’autre. Qui gagne ?'],
         ['Elle reste où elle est', 'non', 'Non.', 'Compare : 8 blocs d’un côté, 11 de l’autre. Qui gagne ?'],
         ['Elle monte', 'ok', 'Le plus lourd descend, elle monte.', 'Le contrepoids est le plus lourd : c’est lui qui gagne. Il faut donc un très bon frein. C’est la prochaine leçon.']] },
-      { scene: 'coince', pose: { dehors: 1, cles: 1 }, apres: { dehors: 1, cles: 1, nadia: 1 }, effet: { geste: ['cadenas', 187, 164, 'Elle bloque'] }, titre: 'Tes clés sont tombées dans la fente, entre le palier et la cabine. Que fais-tu ?', choix: [
-        ['Je force la porte, une fois l’ascenseur parti', 'danger', 'Dangereux : derrière, c’est le vide.', 'Et la cabine peut revenir à tout moment.'],
+      { scene: 'coince', pose: { dehors: 1, cles: 1 }, apres: { dehors: 1, cles: 1, nadia: 1 }, effet: { geste: ['cadenas', 187, 164, 'Elle bloque'] }, titre: 'Tes clés sont tombées dans la fente, entre le palier et la cabine. Que fais-tu ?', regle: 'Derrière une porte d’ascenseur, il y a le vide, et une cabine qui peut revenir.', choix: [
+        ['Je force la porte, une fois l’ascenseur parti', 'danger', 'Danger : derrière, c’est le vide.', 'Et la cabine peut revenir à tout moment.'],
         ['Je préviens le gardien, ou le numéro affiché', 'ok', 'Un coup de fil, et Nadia arrive.', 'Ça arrive souvent. Nadia coupe l’ascenseur, pose son cadenas, vérifie qu’il ne part plus, et seulement après elle descend.'],
-        ['Je descends les chercher tout en bas', 'danger', 'Très dangereux : en bas, on se fait écraser.', 'La cabine et le contrepoids y descendent sans bruit.']] }]
+        ['Je descends les chercher tout en bas', 'danger', 'Danger : en bas, on se fait écraser.', 'La cabine et le contrepoids y descendent sans bruit.']] }]
   },
   treuil: {
     titre: 'Il serre quand tout lâche', objet: 'Choisis le frein qui tient même sans courant.',
@@ -300,16 +300,16 @@ Object.assign(LECONS, {
       ['Il se relâche', 'non', 'Non, et heureusement.', 'Une simple coupure, et la cabine s’échapperait.']] },
     ecrans: [
       { scene: 'treuil', pose: { p: .9, courant: 0, serre: 1, voile: 1 }, apres: { p: .9, courant: 0, serre: 1, nu: 1 }, titre: 'Panne de courant. La cabine est tout en haut, moteur éteint. Qu’est-ce qui la retient ?', choix: [
-        ['Le moteur, il est dur à faire tourner', '', 'Pas assez pour la retenir.', 'Regarde : des mâchoires serrent la roue.'],
+        ['Le moteur, il est dur à faire tourner', 'non', '', 'Le moteur seul ne suffirait pas à la retenir. Regarde : des mâchoires serrent la roue.'],
         ['Un frein', 'ok', 'Bien vu.', 'Des mâchoires serrent la roue. Mais qui les serre, sans courant ?'],
-        ['Rien, elle va bouger', '', 'Heureusement, si.', 'Regarde : des mâchoires serrent la roue.'],
+        ['Rien, elle va bouger', 'non', '', 'Heureusement, elle ne bouge pas. Regarde : des mâchoires serrent la roue.'],
         ['Je ne sais pas', '', 'On va chercher.', 'Regarde : des mâchoires serrent la roue.']], bouton: 'Choisir un frein' },
       { scene: 'treuil', pose: { voile: 1 }, titre: 'Quel frein poses-tu ?', texte: 'Essai à vide : personne dans la cabine.', jeu: 'freiner' },
       { scene: 'treuil', pose: { p: .5, courant: 0, serre: 1 }, titre: 'Le danger, c’est quand le courant manque.', texte: 'Alors on fait l’inverse de ce qu’on croit : le courant sert à <b>ouvrir</b> le frein. À chaque arrêt, on coupe son courant, et le ressort serre. Les freins d’un train suivent la même idée, avec de l’air : si le tuyau d’air se vide, le train s’arrête.', bouton: 'M’entraîner' },
       { titre: 'Courant coupé : de quel côté ça tombe ?', texte: 'Du bon côté, c’est quand la panne ne met personne en danger.', jeu: 'bonCote' },
-      { scene: 'coince', pose: { ouverte: 1, sombre: 1 }, apres: { ouverte: 1, sombre: 1, alarme: 1 }, effet: { loin: [[112, 250, 32, 24]] }, titre: 'Bloqué entre deux étages. La porte s’est entrouverte, et tu vois le palier. Que fais-tu ?', choix: [
-        ['Je me glisse dehors, ça passe', 'danger', 'Très dangereux : elle peut repartir.', 'Pendant que tu passes. Et sous la cabine, regarde : c’est le vide.'],
-        ['Je fais d’abord sortir les autres', 'danger', 'Très dangereux : même risque pour eux.', 'Être écrasés, ou tomber sous la cabine.'],
+      { scene: 'coince', pose: { ouverte: 1, sombre: 1 }, apres: { ouverte: 1, sombre: 1, alarme: 1 }, effet: { loin: [[112, 250, 32, 24]] }, titre: 'Bloqué entre deux étages. La porte s’est entrouverte, et tu vois le palier. Que fais-tu ?', regle: 'Une cabine bloquée peut repartir à tout moment. Le danger est dehors, pas dedans.', choix: [
+        ['Je me glisse dehors, ça passe', 'danger', 'Danger : elle peut repartir.', 'Pendant que tu passes. Et sous la cabine, regarde : c’est le vide.'],
+        ['Je fais d’abord sortir les autres', 'danger', 'Danger : même risque pour eux.', 'Être écrasés, ou tomber sous la cabine.'],
         ['Je reste dedans, et j’appuie sur l’alarme', 'ok', 'Dedans, tu es à l’abri.', 'Loin de la porte, et le doigt sur l’alarme. L’air passe, et une lumière de secours prend le relais. Personne ne répond, ou un malaise ? 18 ou 112.']] }]
   },
   parachute: {
@@ -322,64 +322,64 @@ Object.assign(LECONS, {
       ['Des mâchoires, qui mordent les rails', 'ok', 'C’est ça.', 'Une petite roue sent la vitesse, et les fait serrer.']] },
     ecrans: [
       { scene: 'otis', pose: {}, apres: { coupe: 1 }, titre: 'New York, 1854. Elisha Otis monte sur une plateforme, et fait couper la corde devant la foule. Que se passe-t-il ?', choix: [
-        ['Il tombe', '', 'La foule l’a cru aussi.', 'La plateforme s’est arrêtée presque aussitôt. Deux crochets se sont pris dans les dents des montants.'],
+        ['Il tombe', 'non', '', 'La foule a cru qu’il tomberait, elle aussi. Mais deux crochets se sont pris dans les dents des montants.'],
         ['La plateforme s’arrête presque aussitôt', 'ok', 'Oui !', 'Sans corde, un ressort se détend, et deux crochets se prennent dans les dents des montants. C’est grâce à lui qu’on a osé construire si haut.'],
-        ['Il saute au dernier moment', '', 'Ça ne marche pas.', 'On tombe aussi vite que la plateforme. Mais elle s’est arrêtée : deux crochets se sont pris dans les dents des montants.'],
+        ['Il saute au dernier moment', 'non', '', 'Sauter ne sert à rien : on tombe aussi vite que la plateforme. Ce qui l’a sauvé, ce sont deux crochets, pris dans les dents des montants.'],
         ['Je ne sais pas', '', 'La foule non plus.', 'La plateforme s’est arrêtée presque aussitôt. Deux crochets se sont pris dans les dents des montants.']], bouton: 'Et aujourd’hui ?' },
       { scene: 'chute', pose: {}, titre: 'Coupe les câbles, un par un.', texte: 'À l’écran seulement. La cabine est vide.', jeu: 'couperCables' },
       { scene: 'chute', pose: { cables: 0, mord: 1, y: 0, seuil: 0 }, titre: 'C’est le parachute.', texte: 'Pas de toile : des mâchoires. En haut, une petite roue tourne avec la cabine. Trop vite, elle se bloque, son câble tire le levier, et les mâchoires mordent les rails. <b>Même sans courant.</b>', bouton: 'Régler la petite roue' },
       { scene: 'chute', pose: { seuil: 2.5 }, titre: 'Règle la petite roue.', texte: 'La cabine descend d’habitude à 1 mètre par seconde. À partir de quelle vitesse faut-il serrer ?', jeu: 'limiter' },
-      { scene: 'depart', pose: { n: 7, no: '2' }, effet: { mot: [180, 112, 'Bloquée'] }, suite: 'Et par la trappe ?', titre: 'Vous êtes sept. « Et si on sautait tous ensemble ? » Que risque-t-il d’arriver ?', choix: [
+      { scene: 'depart', pose: { n: 7, no: '2' }, effet: { mot: [180, 112, 'Bloquée'] }, suite: 'Et par la trappe ?', titre: 'Vous êtes sept. « Et si on sautait tous ensemble ? » Que risque-t-il d’arriver ?', regle: 'Pour la petite roue, une forte secousse peut ressembler à une chute.', choix: [
         ['Les câbles cassent', 'non', 'Non, ils portent bien plus lourd.', 'Pense plutôt à la petite roue. Que va-t-elle croire ?'],
         ['La cabine se bloque, et on attend Nadia', 'ok', 'Une secousse, et tout le monde attend.', 'La machine se met en sécurité, et Nadia doit venir. Vous voilà coincés tous les sept, pour rien.'],
         ['Rien du tout', 'non', 'Pas sûr.', 'Pense à la petite roue. Que va-t-elle croire ?']] },
-      { scene: 'coince', pose: { trappe: 1 }, apres: { alarme: 1, deux: 1 }, titre: 'Bloqués. Un copain pousse la trappe du plafond, « comme dans les films ». Que fais-tu ?', choix: [
+      { scene: 'coince', pose: { trappe: 1 }, apres: { alarme: 1, deux: 1 }, titre: 'Bloqués. Un copain pousse la trappe du plafond, « comme dans les films ». Que fais-tu ?', regle: 'Le danger n’est presque jamais le câble : c’est de sortir d’une cabine bloquée.', choix: [
         ['Je l’arrête, et on attend dedans', 'ok', 'Trappe fermée, tout le monde dedans.', 'Le vrai danger n’est presque jamais le câble : c’est de sortir de la cabine. On appuie sur l’alarme, et on attend.'],
-        ['Je monte voir avec lui', 'danger', 'Très dangereux : là-haut, pas de barrière.', 'Le contrepoids passe tout près, et la cabine peut repartir.'],
-        ['Je lui fais la courte échelle', 'danger', 'Très dangereux : il serait seul dans la gaine.', 'Dans le noir, quand la cabine repartira.']] }]
+        ['Je monte voir avec lui', 'danger', 'Danger : là-haut, pas de barrière.', 'Le contrepoids passe tout près, et la cabine peut repartir.'],
+        ['Je lui fais la courte échelle', 'danger', 'Danger : il serait seul dans la gaine.', 'Dans le noir, quand la cabine repartira.']] }]
   },
   palier: {
     titre: 'Au centimètre près', objet: 'Conduis la cabine à la main, et pose-la en face du palier.',
     accroche: 'L’ascenseur s’arrête presque toujours pile en face du palier. Essaie d’en faire autant.',
     sais: 'La cabine file, ralentit, puis se pose. Des repères lui disent où elle est.',
     soir: 'Huit personnes entrent dans l’ascenseur, et il descend d’un centimètre. Pourquoi ?',
-    rappel: { q: 'Tu te souviens ? Huit personnes entrent, et la cabine descend un peu. Pourquoi ?', choix: [
+    rappel: { q: 'Tu te souviens ? Huit personnes entrent, et la cabine descend un peu. Pourquoi ?', regle: 'L’acier s’étire un peu quand on tire dessus.', choix: [
       ['Les câbles s’étirent un peu', 'ok', 'C’est ça.', 'Comme un élastique très dur. Puis la machine se remet à niveau toute seule.'],
-      ['Un câble est en train de casser', 'non', 'Non, rassure-toi.', 'L’acier s’étire un peu quand on tire dessus. C’est normal.']] },
+      ['Un câble est en train de casser', 'non', 'Non.', 'L’acier s’étire un peu : un centimètre au plus, c’est normal. Plus, on prévient.']] },
     ecrans: [
       { scene: 'palier', pose: { m: 0 }, titre: 'L’ascenseur s’arrête en face du palier. Quel écart reste-t-il, d’habitude ?', choix: [
-        ['Une main', '', 'Personne ne pourrait sortir en fauteuil !', 'D’habitude, un centimètre au plus. Essaie d’en faire autant.'],
+        ['Une main', 'non', '', 'Avec une main d’écart, personne ne sortirait en fauteuil. Essaie d’en faire autant.'],
         ['Un centimètre au plus', 'ok', 'Bien vu.', 'Et la cabine pleine pèse plus d’une tonne. Essaie d’en faire autant.'],
-        ['Aucun, c’est toujours parfait', '', 'Presque.', 'D’habitude, un centimètre au plus. Essaie d’en faire autant.'],
+        ['Aucun, c’est toujours parfait', 'non', '', 'Zéro, c’est presque ça. Essaie d’en faire autant.'],
         ['Je ne sais pas', '', 'Un centimètre au plus, d’habitude.', 'Essaie d’en faire autant.']], bouton: 'Prendre les commandes' },
       { scene: 'palier', pose: { m: -9 }, titre: 'Pose-la pile au palier.', texte: 'Manette à fond, elle file. À zéro, elle s’arrête, mais pas tout de suite.', jeu: 'conduire' },
       { scene: 'palier', pose: { m: 0 }, titre: 'Filer, ralentir, se poser.', texte: 'Dans la gaine, des <b>repères</b> disent à la machine où elle est. Un <b>variateur</b> règle la vitesse du moteur : il démarre en douceur, et il ralentit juste avant l’étage. C’est lui qui t’évite les secousses.', bouton: 'Faire entrer du monde' },
       { scene: 'palier', pose: { m: 0, z: 15, qui: 'debout', bas: 1 }, titre: 'Fais entrer huit personnes.', texte: 'Un grand immeuble, cabine tout en bas : ses câbles sont très longs. Vu de très près.', jeu: 'charger' },
-      { scene: 'palier', pose: { m: -.05, n: 1, qui: '', texte: '5 cm trop bas', repere: 1 }, effet: { vois: [[234, 166, 28, 18]], geste: ['appel', 300, 92] }, titre: 'La cabine s’est arrêtée 5 centimètres trop bas. Que fais-tu ?', choix: [
-        ['Je sors, ça ne vaut pas la peine d’en parler', 'danger', 'Dangereux pour les autres.', 'La prochaine personne aura peut-être une canne ou un fauteuil. Et une marche qui apparaît, c’est souvent une pièce qui s’use.'],
+      { scene: 'palier', pose: { m: -.05, n: 1, qui: '', texte: '5 cm trop bas', repere: 1 }, effet: { vois: [[234, 166, 28, 18]], geste: ['appel', 300, 92] }, titre: 'La cabine s’est arrêtée 5 centimètres trop bas. Que fais-tu ?', regle: 'La marche peut faire tomber quelqu’un. Et on ne cale rien : la cabine peut bouger.', choix: [
+        ['Je sors, ça ne vaut pas la peine d’en parler', 'danger', 'Danger : la prochaine personne peut tomber.', 'Elle aura peut-être une canne ou un fauteuil. Et une marche qui apparaît, c’est souvent une pièce qui s’use.'],
         ['Je regarde mes pieds, je sors, et je préviens', 'ok', 'Regarde tes pieds, sors, et préviens.', 'Le gardien, ou le numéro affiché. Une marche plus grande, ou la porte à moitié ouverte ? On reste dedans, et on appuie sur l’alarme.'],
-        ['Je glisse une planche pour faire une rampe', 'danger', 'Dangereux : la cabine peut bouger.', 'Se remettre à niveau, ou repartir, avec ta planche coincée dedans.']] }]
+        ['Je glisse une planche pour faire une rampe', 'danger', 'Danger : la cabine peut bouger.', 'Se remettre à niveau, ou repartir, avec ta planche coincée dedans.']] }]
   },
   appel: {
     titre: 'L’appel de 17 h 42', objet: 'Trouve trois pannes, avec les essais de Nadia.',
     accroche: 'Quelqu’un est bloqué entre deux étages. Nadia décroche. Que fait-elle en premier ?',
-    sais: 'Un bon dépannage : on essaie, on compare, et on n’accuse qu’ensuite.',
+    sais: 'Nadia essaie, compare, et n’accuse qu’ensuite.',
     soir: 'Une IA peut dire « porte du 2e étage ». Que sait faire Nadia, et pas elle ?',
     rappel: { q: 'Tu te souviens ? Nadia a fait un seul essai. Sait-elle d’où vient la panne ?', choix: [
       ['Oui, un essai suffit', 'non', 'Rarement.', 'Deux pannes différentes peuvent donner le même résultat.'],
       ['Pas encore : elle compare plusieurs essais', 'ok', 'C’est ça.', 'C’est en comparant qu’on trouve, sans accuser au hasard.']] },
     ecrans: [
       { grave: 1, scene: 'coince', pose: { sombre: 1, alarme: 1 }, apres: { alarme: 1, nadia: 1 }, titre: '17 h 42. Quelqu’un est bloqué entre deux étages, et appuie sur l’alarme. Nadia répond. Que fait-elle en premier ?', choix: [
-        ['Elle prend sa caisse à outils', '', 'Pas tout de suite.', 'Elle parle d’abord à la personne : « Je vous entends. Restez dedans, j’arrive. »'],
+        ['Elle prend sa caisse à outils', 'non', '', 'Les outils viendront après. D’abord, une voix : « Je vous entends. Restez dedans, j’arrive. »'],
         ['Elle parle à la personne', 'ok', 'Une voix, avant tout.', '« Je vous entends. Restez dedans, j’arrive. » Sur place, elle prend la main sur la machine, et seulement après elle ouvre.'],
-        ['Elle relance la machine à distance', '', 'Surtout pas sans savoir pourquoi elle s’est arrêtée.', 'Elle parle d’abord à la personne : « Je vous entends. Restez dedans, j’arrive. »'],
+        ['Elle relance la machine à distance', 'non', '', 'On ne relance pas sans savoir pourquoi elle s’est arrêtée. D’abord, une voix : « Je vous entends. Restez dedans, j’arrive. »'],
         ['Je ne sais pas', '', 'Elle lui parle.', '« Je vous entends. Restez dedans, j’arrive. »']], bouton: 'Mener l’enquête' },
       { scene: 'diag', pose: {}, titre: '17 h 58. Nadia l’a fait sortir, machine coupée.', texte: 'Pourquoi ce blocage ? Fais les essais, avec des poids à bord.', jeu: 'diagnostiquer' },
       { scene: 'diag', pose: { e: 3, notes: [{ net: 1 }, { cm: 0 }, { net: 1 }] }, titre: 'Et l’IA, là-dedans ?', texte: 'Un ascenseur connecté sait parfois dire « porte du 2e ». Mais quelqu’un doit y aller, couper la machine, écouter, sentir une pièce qui a du jeu, régler. Et rassurer la personne coincée. <b>Ça, c’est Nadia.</b>', bouton: 'Et moi, sur le palier ?' },
-      { scene: 'coince', pose: { alarme: 1, dehors: 1, parle: 1 }, apres: { alarme: 1, dehors: 1, parle: 1, nadia: 1 }, suite: 'Et si c’était mon métier ?', titre: 'Un voisin est bloqué, et il panique. Tu es sur le palier. Que fais-tu ?', choix: [
-        ['Je force la porte pour le sortir', 'danger', 'Très dangereux : pour lui comme pour toi.', 'La cabine peut repartir, et dessous, c’est le vide.'],
-        ['Je coupe le courant de l’immeuble', 'danger', 'Dangereux : il finirait dans le noir.', 'Et peut-être sans alarme. Ça ne le ferait pas sortir.'],
+      { scene: 'coince', pose: { alarme: 1, dehors: 1, parle: 1 }, apres: { alarme: 1, dehors: 1, parle: 1, nadia: 1 }, suite: 'Et si c’était mon métier ?', titre: 'Un voisin est bloqué, et il panique. Tu es sur le palier. Que fais-tu ?', regle: 'Dans une cabine bloquée, on est à l’abri. C’est en voulant en sortir qu’on se blesse.', choix: [
+        ['Je force la porte pour le sortir', 'danger', 'Danger : pour lui comme pour toi.', 'La cabine peut repartir, et dessous, c’est le vide.'],
+        ['Je coupe le courant de l’immeuble', 'danger', 'Danger : ça ne le ferait pas sortir.', 'Et il serait peut-être sans lumière, ni alarme.'],
         ['Je lui parle, et j’appelle le numéro affiché', 'ok', 'Ta voix, et Nadia en route.', '« Je suis là. Reste dedans, on arrive. » Ta voix compte beaucoup. Un malaise, ou personne ne répond ? 18 ou 112.']] },
-      { scene: 'tour', pose: { fait: ASCENSORISTE }, titre: 'Et si c’était ton métier ?', texte: '<b>Ici, tu as appris à comprendre, pas à réparer.</b>', calme: 1, etapes: ['Tu entretiens, tu dépannes, et tu parles aux gens.', 'Le plus dur : la hauteur, et parfois un appel la nuit.', 'Souvent un bac pro, électricité ou maintenance, puis un an en alternance.'], apres: 'Le diplôme : technicien ascensoriste. Les détails sont sur le site de l’Onisep.', bouton: 'Finir la leçon' }]
+      { scene: 'tour', pose: { fait: ASCENSORISTE }, titre: 'Et si c’était ton métier ?', texte: '<b>Ici, tu as appris à comprendre, pas à réparer.</b>', calme: 1, etapes: ['Tu entretiens, tu dépannes, et tu parles aux gens.', 'Le plus dur : la hauteur, et parfois un appel la nuit.', 'Souvent un bac pro, électricité ou maintenance, puis un an en alternance.'], apres: 'Le diplôme : technicien ascensoriste. Les détails sont sur le site de l’Onisep.' }]
   }
 });
