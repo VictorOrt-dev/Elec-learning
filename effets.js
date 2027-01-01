@@ -1,0 +1,16 @@
+// Ce que la bonne réponse change dans le dessin. Le même petit vocabulaire partout, pour qu'on le retienne :
+//   geste : ce qu'on vient de faire, [nom, x, y, mot] ; vois : « c'est là », [x, y, rayon, rayon vertical] ; loin : « on n'approche pas » ; mot : une étiquette, [x, y, texte]
+// Une réponse dangereuse n'anime rien : elle ne doit jamais être un spectacle.
+const MAINS = {
+  coupe: ['Coupé', '<rect x="-17" y="-25" width="34" height="50" rx="8" fill="#8C95AB"/><rect class="bascule" x="-12" y="-20" width="24" height="18" rx="5" fill="#12151F"/>'],
+  prise: ['Débranché', '<rect x="-31" y="-15" width="18" height="30" rx="5" fill="#E9ECF3"/><path d="M-21-6.500v.1M-21 6.500v.1" stroke="#12151F" stroke-width="5" stroke-linecap="round"/><g class="tire-fiche"><path d="M-13-6.500h9M-13 6.500h9" stroke="#C6CCDA" stroke-width="4" stroke-linecap="round"/><rect x="-5" y="-12" width="16" height="24" rx="5" fill="#8C95AB"/><path d="M11 0h12" stroke="#8C95AB" stroke-width="6" stroke-linecap="round"/></g>'],
+  arret: ['Arrêt', '<rect x="-24" y="-24" width="48" height="48" rx="8" fill="#FFB020"/><circle r="18" fill="#12151F"/><circle class="enfonce" r="15" fill="#E0342F"/>'],
+  cadenas: ['Bloqué', '<path class="anse" d="M-10-3v-9a10 10 0 0 1 20 0v9" fill="none" stroke="#C6CCDA" stroke-width="6" stroke-linecap="round"/><rect x="-17" y="-4" width="34" height="28" rx="6" fill="#FFB020"/><path d="M0 7v7" stroke="#12151F" stroke-width="5" stroke-linecap="round"/>'],
+  appel: ['On prévient', '<path d="M-20-16q-4 24 14 34t26-2l-9-11-9 5q-8-5-10-14l8-5-6-13q-10-3-14 6Z" fill="#8FD6C1"/><path class="sonne" d="M6-16q9 3 11 12M9-25q15 4 18 19" fill="none" stroke="#8FD6C1" stroke-width="4" stroke-linecap="round"/>'],
+  marches: ['L’escalier', '<path d="M-26-20h13v13h13v13h13v13h13" fill="none" stroke="#C6CCDA" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path class="enfonce" d="M8-20L24-4M24-16v12H12" fill="none" stroke="#FFB020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>']
+};
+const plaqueMot = (x, y, t, cl = '') => { const l = t.length * 8.100 + 22; return `<g class="mot ${cl}" transform="translate(${x} ${y})"><rect x="${-l / 2}" y="-15" width="${l}" height="30" rx="10" fill="#12151F" stroke="#FFB020" stroke-width="2.500"/><text class="t" y="5.500" text-anchor="middle" style="font-size:15px">${t}</text></g>`; };
+function montrerEffet(svg, { geste, vois = [], loin = [], mot } = {}) {
+  const g = geste && MAINS[geste[0]], nom = geste && (geste[3] ?? g[0]), l = g ? Math.max(84, nom.length * 7.800 + 20) : 0, ovale = ([x, y, a, b = a], cl) => `<ellipse class="${cl}" pathLength="100" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`;
+  svg.insertAdjacentHTML('beforeend', `<g class="effet">${loin.map(z => ovale(z, 'loin')).join('')}${vois.map(z => ovale(z, 'vois')).join('')}${mot ? plaqueMot(...mot) : ''}${g ? `<g transform="translate(${geste[1]} ${geste[2]})"><g class="geste g-${geste[0]}"><rect x="${-l / 2}" y="-44" width="${l}" height="88" rx="16" fill="#12151F" stroke="#FFB020" stroke-width="3"/><g transform="translate(0 -11)">${g[1]}</g><text class="t" y="35" text-anchor="middle" style="font-size:14px">${nom}</text></g></g>` : ''}</g>`);
+}
